@@ -22,12 +22,11 @@ Nie wymyślaj nazw klas domenowych, wyjątków ani value objectów, jeśli są z
 
 - `pnpm build` – kompilacja wszystkich usług
 - `pnpm test` – testy jednostkowe wszystkich usług
-- `pnpm test:e2e` – testy e2e (HTTP) wszystkich usług
 - `pnpm lint` – oxlint
 
 W jednej usłudze: `pnpm --filter @e-store/<context> <skrypt>`.
 
-Zadanie jest skończone dopiero, gdy `pnpm build`, `pnpm test`, `pnpm test:e2e` i `pnpm lint` przechodzą.
+Zadanie jest skończone dopiero, gdy `pnpm build`, `pnpm test` i `pnpm lint` przechodzą.
 
 ## 3. Protokół pracy (Plan → Red → Green)
 
@@ -51,7 +50,7 @@ Każdy bounded context to osobna aplikacja Nest w `services/<context>/` ([ADR-00
 
 - Stan encji, agregatów i value objectów jest prywatny (`#field` lub `private readonly`); brak publicznych setterów, zmiana stanu tylko przez metody domenowe.
 - Kolekcje agregatu wystawiane jako `ReadonlyArray<T>`.
-- Kwoty pieniężne tylko przez value object `Money` na liczbach całkowitych w groszach; nigdy `number` z częścią ułamkową.
+- Kwoty pieniężne tylko przez value object `Money` na liczbach całkowitych w groszach ([ADR-004](docs/adr/ADR-004-kwoty-pieniezne-w-groszach.md)); nigdy `number` z częścią ułamkową. W API kwota to string dziesiętny (`"129.99"`).
 - Identyfikatory jako typy brandowane (`OrderId`, `ProductId`), nie gołe `string`.
 - Naruszenie niezmiennika → wyjątek dziedziczący po `DomainException` z kodem w `snake_case`. Domena nie zna kodów HTTP.
 

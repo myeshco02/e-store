@@ -51,7 +51,7 @@ Odpowiedniki narzędzi używanych w materiałach kursu:
 * Gotowe mechanizmy Nesta (DI, `@nestjs/cqrs`, transporty) pokrywają CQRS, zdarzenia wewnątrzprocesowe i komunikację przez brokera bez dodatkowych bibliotek.
 
 ### Koszty i ryzyka do zaadresowania (-):
-* **Brak typu `decimal`.** Kwoty pieniężne trzymam jako liczby całkowite w najmniejszej jednostce (grosze) wewnątrz value objectu `Money`; nigdy jako `number` z częścią ułamkową.
+* **Brak typu `decimal`.** Reprezentację kwot pieniężnych trzeba wybrać świadomie ([ADR-004](ADR-004-kwoty-pieniezne-w-groszach.md)); nigdy `number` z częścią ułamkową.
 * **Typowanie strukturalne.** `OrderId` i `ProductId` oparte na `string` są dla TypeScriptu wymienne; silnie typowane identyfikatory wymagają typów brandowanych.
 * **Interfejsy nie istnieją w runtime.** Porty (np. repozytoria) jako tokeny DI muszą być klasami abstrakcyjnymi lub `Symbol`-ami.
 * **Brak modyfikatora `internal`.** Ukrycie klas `Infrastructure` i `Acl` opiera się na braku eksportu z modułu i musi być pilnowane testem architektury, a nie kompilatorem.

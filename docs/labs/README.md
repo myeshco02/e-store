@@ -4,7 +4,7 @@ Projekt realizuje zadania kursu „Zaawansowany ASP.NET Core” w NestJS + TypeS
 
 | Lab | Temat | Raport |
 | --- | --- | --- |
-| 1 | Pierwsza usługa Web API | – |
+| 1 | Pierwsza usługa Web API | [lab-01.md](lab-01.md) |
 | 2 | Testy jednostkowe i TDD | – |
 
 ## Budowa raportu

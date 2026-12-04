@@ -37,7 +37,6 @@ Dokładna wersja pnpm jest przypięta w `package.json` (`packageManager`); pnpm 
 pnpm install
 pnpm build
 pnpm test
-pnpm test:e2e
 pnpm --filter @e-store/catalog start:dev
 ```
 
@@ -49,15 +48,14 @@ Autor używa [mise](https://mise.jdx.dev/) (`.mise.toml`), ale nie jest on wymag
 | --- | --- |
 | `pnpm build` | kompilacja wszystkich usług |
 | `pnpm test` | testy jednostkowe |
-| `pnpm test:e2e` | testy e2e (HTTP) |
 | `pnpm lint` | lint (oxlint) |
 | `pnpm --filter @e-store/<usługa> <skrypt>` | skrypt w jednej usłudze |
 
 ## Usługi
 
-| Usługa | Katalog | Port domyślny |
-| --- | --- | --- |
-| Catalog | `services/catalog` | 3000 |
+| Usługa | Katalog | Port domyślny | API (Swagger) |
+| --- | --- | --- | --- |
+| Catalog | `services/catalog` | 3000 | <http://localhost:3000/api/docs> |
 
 Struktura repozytorium: [ADR-003](docs/adr/ADR-003-monorepo-usluga-na-bounded-context.md).
 

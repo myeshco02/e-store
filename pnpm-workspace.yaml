@@ -1,2 +1,6 @@
 packages:
   - services/*
+
+# Telemetry postinstall of swagger-ui-dist; not needed.
+allowBuilds:
+  '@scarf/scarf': false
