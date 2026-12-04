@@ -1,0 +1,13 @@
+{
+  "name": "@e-store/payments",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "tslib": "^2.9.1"
+  }
+}

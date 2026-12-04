@@ -247,6 +247,12 @@ importers:
         specifier: ^5.0.6
         version: 5.0.6
 
+  services/payments:
+    dependencies:
+      tslib:
+        specifier: ^2.9.1
+        version: 2.9.1
+
 packages:
 
   '@angular-devkit/core@22.2.7':
