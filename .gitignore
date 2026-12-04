@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# Sekrety
+.env
+.env.*
+!.env.example
+
+# Edytory
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Claude Code (lokalne ustawienia)
+.claude/settings.local.json
