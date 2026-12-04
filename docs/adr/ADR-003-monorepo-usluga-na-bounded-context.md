@@ -3,7 +3,7 @@
 * **Status:** Accepted
 * **Data:** 2026-12-04
 * **Autorzy:** Mieszko
-* **Kontekst projektu:** e-store-anc, struktura repozytorium
+* **Kontekst projektu:** e-store, struktura repozytorium
 
 ## 1. Kontekst i problem
 

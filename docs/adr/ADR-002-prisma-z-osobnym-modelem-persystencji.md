@@ -3,7 +3,7 @@
 * **Status:** Accepted
 * **Data:** 2026-12-04
 * **Autorzy:** Mieszko
-* **Kontekst projektu:** e-store-anc, warstwa `Infrastructure` wszystkich usług
+* **Kontekst projektu:** e-store, warstwa `Infrastructure` wszystkich usług
 
 ## 1. Kontekst i problem
 

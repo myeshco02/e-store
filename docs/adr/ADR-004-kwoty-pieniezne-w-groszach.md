@@ -3,7 +3,7 @@
 * **Status:** Accepted
 * **Data:** 2026-12-04
 * **Autorzy:** Mieszko
-* **Kontekst projektu:** e-store-anc, value object `Money` we wszystkich usługach
+* **Kontekst projektu:** e-store, value object `Money` we wszystkich usługach
 
 ## 1. Kontekst i problem
 

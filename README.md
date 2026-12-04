@@ -1,4 +1,4 @@
-# e-store-anc
+# e-store
 
 Backend systemu e-commerce zbudowany zgodnie z Clean Architecture, DDD i TDD, rozwijany docelowo do mikroserwisów komunikujących się ze sobą.
 

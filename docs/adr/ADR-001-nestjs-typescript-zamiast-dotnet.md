@@ -3,7 +3,7 @@
 * **Status:** Accepted
 * **Data:** 2026-12-04
 * **Autorzy:** Mieszko
-* **Kontekst projektu:** e-store-anc, cały system
+* **Kontekst projektu:** e-store, cały system
 
 ## 1. Kontekst i problem
 
