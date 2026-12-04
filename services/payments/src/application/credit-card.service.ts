@@ -23,4 +23,8 @@ export class CreditCardService {
 
     return sum % 10 === 0;
   }
+
+  getCardType(_cardNumber: string): string {
+    throw new Error('Not implemented');
+  }
 }
