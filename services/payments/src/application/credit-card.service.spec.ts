@@ -176,5 +176,13 @@ describe('CreditCardService', () => {
 
       expect(result).toBe('Unknown');
     });
+
+    it('getCardType_asciiPrefixFollowedByNonAsciiDigits_returnsUnknown', () => {
+      const cardNumber = '4' + toFullwidthDigits('532289052809181');
+
+      const result = service.getCardType(cardNumber);
+
+      expect(result).toBe('Unknown');
+    });
   });
 });
