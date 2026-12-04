@@ -56,4 +56,3 @@ Odpowiedniki narzędzi używanych w materiałach kursu:
 * **Interfejsy nie istnieją w runtime.** Porty (np. repozytoria) jako tokeny DI muszą być klasami abstrakcyjnymi lub `Symbol`-ami.
 * **Brak modyfikatora `internal`.** Ukrycie klas `Infrastructure` i `Acl` opiera się na braku eksportu z modułu i musi być pilnowane testem architektury, a nie kompilatorem.
 * **Reguły klasowe w testach architektury.** dependency-cruiser sprawdza tylko importy; reguły „brak publicznych setterów w `Domain`” i „wyjątki dziedziczą po `DomainException`” wymagają własnych testów (ts-morph).
-* **Dekoratory w Vitest.** esbuild nie emituje metadanych dekoratorów, więc testy korzystające z DI Nesta potrzebują `unplugin-swc`.

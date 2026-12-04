@@ -2,16 +2,70 @@
 
 Backend systemu e-commerce zbudowany zgodnie z Clean Architecture, DDD i TDD, rozwijany docelowo do mikroserwisów komunikujących się ze sobą.
 
-Materiały kursu „Zaawansowany ASP.NET Core”, na których opiera się projekt, pokazują przykłady w .NET; ten projekt realizuje te same wzorce w **NestJS + TypeScript** z **Prismą** jako ORM. Uzasadnienie i odpowiedniki narzędzi: [ADR-001](docs/adr/ADR-001-nestjs-typescript-zamiast-dotnet.md), [ADR-002](docs/adr/ADR-002-prisma-z-osobnym-modelem-persystencji.md).
+## Dla prowadzącego
 
-## Status
+Projekt realizuje zadania kursu „Zaawansowany ASP.NET Core” w **NestJS + TypeScript** (zamiast C# / .NET) z **Prismą** jako ORM. Odpowiedniki narzędzi z materiałów kursu (xUnit → Vitest, EF Core → Prisma, NetArchTest → dependency-cruiser itd.) są w tabeli w [ADR-001](docs/adr/ADR-001-nestjs-typescript-zamiast-dotnet.md).
 
-Etap startowy: dokumentacja i decyzje. Kod, instrukcja uruchomienia i struktura repozytorium pojawią się po ustaleniu struktury monorepo.
+- **Raporty z laboratoriów:** [`docs/labs/`](docs/labs/). Każdy raport mapuje wymagania i kryteria odbioru (DoD) zadania na konkretne pliki w repozytorium oraz podaje komendy do weryfikacji.
+- **Agenci AI przeglądający kod:** zacznijcie od [`docs/labs/README.md`](docs/labs/README.md), a zasady architektury są w [`AGENTS.md`](AGENTS.md).
+
+## Uruchomienie
+
+Działa na Windows, Linux i macOS. Wybierz jeden wariant.
+
+### Wariant A: Docker (bez instalowania Node)
+
+Wymagany Docker z Docker Compose.
+
+```bash
+docker compose up --build
+```
+
+Usługi wystawiają porty z tabeli [Usługi](#usługi). Testy w tym wariancie nie są uruchamiane; do testów potrzebny jest wariant B.
+
+### Wariant B: lokalnie (Node + pnpm)
+
+Wymagany **Node.js 24 lub nowszy** i **pnpm**. Jeśli pnpm nie jest zainstalowany:
+
+```bash
+npm install -g pnpm
+```
+
+Dokładna wersja pnpm jest przypięta w `package.json` (`packageManager`); pnpm sam przełączy się na nią przy pierwszym uruchomieniu. Następnie:
+
+```bash
+pnpm install
+pnpm build
+pnpm test
+pnpm test:e2e
+pnpm --filter @e-store/catalog start:dev
+```
+
+Autor używa [mise](https://mise.jdx.dev/) (`.mise.toml`), ale nie jest on wymagany.
+
+### Komendy
+
+| Komenda | Działanie |
+| --- | --- |
+| `pnpm build` | kompilacja wszystkich usług |
+| `pnpm test` | testy jednostkowe |
+| `pnpm test:e2e` | testy e2e (HTTP) |
+| `pnpm lint` | lint (oxlint) |
+| `pnpm --filter @e-store/<usługa> <skrypt>` | skrypt w jednej usłudze |
+
+## Usługi
+
+| Usługa | Katalog | Port domyślny |
+| --- | --- | --- |
+| Catalog | `services/catalog` | 3000 |
+
+Struktura repozytorium: [ADR-003](docs/adr/ADR-003-monorepo-usluga-na-bounded-context.md).
 
 ## Dokumentacja
 
 | Ścieżka | Zawartość |
 | --- | --- |
+| [`docs/labs/`](docs/labs/) | raporty z laboratoriów: wymagania, realizacja, weryfikacja |
 | [`docs/adr/`](docs/adr/) | decyzje architektoniczne (ADR) |
 | `docs/architecture/` | model domeny, maszyny stanów, mapa kontekstów, polityki odporności |
 | `docs/contracts/` | kontrakty OpenAPI usług |

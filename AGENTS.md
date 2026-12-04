@@ -18,7 +18,16 @@ Nie wymyślaj nazw klas domenowych, wyjątków ani value objectów, jeśli są z
 
 ## 2. Komendy budowania i weryfikacji
 
-Do ustalenia razem ze strukturą repozytorium. Do tego czasu nie zakładaj komend.
+Środowisko: Node i pnpm z `.mise.toml` (`mise install`). Komendy z korzenia repozytorium:
+
+- `pnpm build` – kompilacja wszystkich usług
+- `pnpm test` – testy jednostkowe wszystkich usług
+- `pnpm test:e2e` – testy e2e (HTTP) wszystkich usług
+- `pnpm lint` – oxlint
+
+W jednej usłudze: `pnpm --filter @e-store/<context> <skrypt>`.
+
+Zadanie jest skończone dopiero, gdy `pnpm build`, `pnpm test`, `pnpm test:e2e` i `pnpm lint` przechodzą.
 
 ## 3. Protokół pracy (Plan → Red → Green)
 
@@ -31,7 +40,7 @@ Nie generuj całych modułów w jednym kroku.
 
 ## 4. Reguła zależności (Clean Architecture)
 
-Warstwy w każdym bounded context: `domain` ← `application` ← `infrastructure` / `presentation`.
+Każdy bounded context to osobna aplikacja Nest w `services/<context>/` ([ADR-003](docs/adr/ADR-003-monorepo-usluga-na-bounded-context.md)). Warstwy to foldery w `src/`: `domain` ← `application` ← `infrastructure` / `presentation`.
 
 - `domain` nie importuje niczego spoza siebie: zero NestJS, Prismy i innych bibliotek infrastrukturalnych.
 - `application` zależy tylko od `domain`; definiuje porty (repozytoria, porty wyjściowe) jako klasy abstrakcyjne lub tokeny `Symbol`.
@@ -50,7 +59,12 @@ Warstwy w każdym bounded context: `domain` ← `application` ← `infrastructur
 
 Prisma z osobnym modelem persystencji ([ADR-002](docs/adr/ADR-002-prisma-z-osobnym-modelem-persystencji.md)): typy z klienta Prismy nie wychodzą poza `infrastructure`; repozytorium mapuje wiersze na agregaty i z powrotem.
 
-## 7. Konwencje
+## 7. Raporty z laboratoriów
+
+- Przeglądasz projekt względem zadań kursu? Zacznij od `docs/labs/README.md`: każdy raport mapuje wymagania i DoD zadania na pliki w repozytorium.
+- Po zakończeniu zadania z laboratorium zrób przegląd kodu względem treści zadania (polecenia i DoD) i zapisz wynik w `docs/labs/lab-NN.md` według struktury z `docs/labs/README.md`; zaktualizuj tabelę w tym pliku. Wymaganie niespełnione albo zrealizowane inaczej opisz wprost, nie pomijaj go.
+
+## 8. Konwencje
 
 - Kod i nazwy domenowe: po angielsku (zgodnie z Ubiquitous Language). Dokumentacja w `docs/`: po polsku.
 - Każda nowa decyzja architektoniczna → nowy plik w `docs/adr/`.

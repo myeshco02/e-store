@@ -14,3 +14,9 @@
 
 # Claude Code (lokalne ustawienia)
 .claude/settings.local.json
+
+# Node / TypeScript
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
