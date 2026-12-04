@@ -28,11 +28,11 @@ Polecenia:
 | --- | --- |
 | Biblioteka `Application` | [`services/payments/src/application/`](../../services/payments/src/application/), klasa `CreditCardService` |
 | Projekt testowy | testy w plikach `*.spec.ts` obok kodu, wyłączone z builda (`tsconfig.build.json`); Vitest jest zależnością deweloperską (szczegóły w [Odstępstwach](#3-odstępstwa-od-materiałów)) |
-| Testy `validateCard` przed kodem | commit `eff331e` (23 testy, wszystkie czerwone) |
+| Testy `validateCard` przed kodem | commit `2e370d0` (23 testy, wszystkie czerwone) |
 | Test parametryzowany | `it.each` (odpowiednik `[Theory]` + `[InlineData]`): numery testowe z materiałów, granice długości 12/13/19/20, puste wejście, same separatory |
-| Implementacja `validateCard` | commity `2a886a6` (port 1:1) i `07ec69f` (poprawka) |
-| Testy `getCardType` | commit `8d4770f` (26 testów, wszystkie czerwone) |
-| Implementacja `getCardType` | commity `64c6a3b` (port 1:1), `6e7acd1` i `4e6a2aa` (poprawki) |
+| Implementacja `validateCard` | commity `a4d6f39` (port 1:1) i `920da39` (poprawka) |
+| Testy `getCardType` | commit `33a37f1` (26 testów, wszystkie czerwone) |
+| Implementacja `getCardType` | commity `1d026d5` (port 1:1), `8b0ce55` i `741e5fa` (poprawki) |
 
 ### Kryteria odbioru (DoD)
 
@@ -56,7 +56,7 @@ Polecenia:
 | `onlySeparators` (`"-"`, `"- -"`, `"----"`) | `true` | `false` | po usunięciu separatorów zostaje pusty ciąg: `All(char.IsDigit)` na pustym ciągu daje `true`, a suma Luhna z zera cyfr wynosi 0, więc numer „przechodzi” |
 | `nonAsciiDigits` (cyfry pełnej szerokości) | `true` | `false` | `char.IsDigit` akceptuje każdą cyfrę Unicode, ale `cardNumber[i] - '0'` daje dla niej liczbę rzędu 65 000, więc suma kontrolna liczy się z przypadkowych wartości |
 
-**Poprawka** (`07ec69f`): jedno sprawdzenie po usunięciu separatorów, `/^[0-9]{13,19}$/`, zastępuje `IsNullOrWhiteSpace` i `IsDigit`. Zamyka wszystkie trzy luki naraz. Sama pętla Luhna była poprawna i została bez zmian.
+**Poprawka** (`920da39`): jedno sprawdzenie po usunięciu separatorów, `/^[0-9]{13,19}$/`, zastępuje `IsNullOrWhiteSpace` i `IsDigit`. Zamyka wszystkie trzy luki naraz. Sama pętla Luhna była poprawna i została bez zmian.
 
 #### `GetCardType`: 4 z 49 testów nie przeszło po porcie 1:1
 
@@ -67,7 +67,7 @@ Polecenia:
 | MasterCard `2720000000000005` | `Unknown` | `MasterCard` | jw. |
 | Discover `6221300000000004` | `Maestro` | `Discover` | `622(1[2-9][6-9]…)` dopuszcza tylko końcówki 6–9, więc wypadają m.in. 622130–622135 z zakresu 622126–622925; numer trafia dalej do reguły Maestro (`6\d…`) |
 
-**Poprawka** (`6e7acd1`):
+**Poprawka** (`8b0ce55`):
 
 - MasterCard: każda alternatywa ma własną liczbę cyfr, `2(22[1-9]\d{12}|2[3-9]\d{13}|[3-6]\d{14}|7[01]\d{13}|720\d{12})`.
 - Discover: `622(1(2[6-9]|[3-9]\d)|…)` obejmuje cały zakres 622126–622199.
@@ -78,7 +78,7 @@ Polecenia:
 | --- | --- | --- | --- |
 | `asciiPrefixFollowedByNonAsciiDigits` (`"4"` + cyfry pełnej szerokości) | `Visa` | `Unknown` | w .NET `\d` dopasowuje każdą cyfrę Unicode (w porcie zapisane jako `\p{Nd}`); wiodąca ASCII „4” wystarcza, żeby reszta przeszła |
 
-Ten przypadek nie był w pierwszym zestawie testów: numer złożony wyłącznie z cyfr pełnej szerokości przechodził, bo wymóg ASCII „4” na początku go odrzucał. Test dopisano osobno (`d3b03c2`, czerwony), a poprawka (`4e6a2aa`) zastąpiła `\p{Nd}` przez `[0-9]`, zgodnie z `validateCard`.
+Ten przypadek nie był w pierwszym zestawie testów: numer złożony wyłącznie z cyfr pełnej szerokości przechodził, bo wymóg ASCII „4” na początku go odrzucał. Test dopisano osobno (`3aee9d2`, czerwony), a poprawka (`741e5fa`) zastąpiła `\p{Nd}` przez `[0-9]`, zgodnie z `validateCard`.
 
 #### Testy, które kod z materiałów przechodził od razu
 
@@ -88,15 +88,15 @@ Numery testowe z tabeli w materiałach, separatory, zła suma kontrolna, litery,
 
 | Commit | Krok | Wynik testów |
 | --- | --- | --- |
-| `eff331e` | Red: testy `validateCard`, zaślepka rzucająca wyjątek | 0 / 23 |
-| `2a886a6` | port 1:1 `ValidateCard` z materiałów | 17 / 23 |
-| `07ec69f` | Green: poprawka `validateCard` | 23 / 23 |
-| `8d4770f` | Red: testy `getCardType` | 23 / 49 |
-| `64c6a3b` | port 1:1 `GetCardType` z materiałów | 45 / 49 |
-| `6e7acd1` | Green: poprawka MasterCard i Discover | 49 / 49 |
-| `d3b03c2` | Red: test mieszanych cyfr | 49 / 50 |
-| `4e6a2aa` | Green: tylko cyfry ASCII | 50 / 50 |
-| `158689e` | Refactor: wspólne usuwanie separatorów, tabela wystawców, typ `CardType` | 50 / 50 |
+| `2e370d0` | Red: testy `validateCard`, zaślepka rzucająca wyjątek | 0 / 23 |
+| `a4d6f39` | port 1:1 `ValidateCard` z materiałów | 17 / 23 |
+| `920da39` | Green: poprawka `validateCard` | 23 / 23 |
+| `33a37f1` | Red: testy `getCardType` | 23 / 49 |
+| `1d026d5` | port 1:1 `GetCardType` z materiałów | 45 / 49 |
+| `8b0ce55` | Green: poprawka MasterCard i Discover | 49 / 49 |
+| `3aee9d2` | Red: test mieszanych cyfr | 49 / 50 |
+| `741e5fa` | Green: tylko cyfry ASCII | 50 / 50 |
+| `d359ccb` | Refactor: wspólne usuwanie separatorów, tabela wystawców, typ `CardType` | 50 / 50 |
 
 Każdy commit opisuje w treści, które testy padają i dlaczego: `git log --format='%h %s%n%n%b' -- services/payments`.
 
@@ -122,7 +122,7 @@ pnpm --filter @e-store/payments test    # 50 testów
 Odtworzenie wyniku kodu z materiałów (port 1:1) na jego commicie:
 
 ```bash
-git switch --detach 2a886a6 && pnpm --filter @e-store/payments test   # ValidateCard: 6 czerwonych
-git switch --detach 64c6a3b && pnpm --filter @e-store/payments test   # GetCardType: 4 czerwone
+git switch --detach a4d6f39 && pnpm --filter @e-store/payments test   # ValidateCard: 6 czerwonych
+git switch --detach 1d026d5 && pnpm --filter @e-store/payments test   # GetCardType: 4 czerwone
 git switch -
 ```
