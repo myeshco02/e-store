@@ -33,7 +33,7 @@ export class CreditCardService {
       return 'Visa';
 
     if (
-      /^(5[1-5]\p{Nd}{14}|2(2[2-9][1-9]|2[3-9]\p{Nd}{2}|[3-6]\p{Nd}{3}|7([01]\p{Nd}{2}|20\p{Nd}))\p{Nd}{10})$/u.test(
+      /^(5[1-5]\p{Nd}{14}|2(22[1-9]\p{Nd}{12}|2[3-9]\p{Nd}{13}|[3-6]\p{Nd}{14}|7[01]\p{Nd}{13}|720\p{Nd}{12}))$/u.test(
         cardNumber,
       )
     )
@@ -42,7 +42,7 @@ export class CreditCardService {
     if (/^3[47]\p{Nd}{13}$/u.test(cardNumber)) return 'American Express';
 
     if (
-      /^(6011\p{Nd}{12}|65\p{Nd}{14}|64[4-9]\p{Nd}{13}|622(1[2-9][6-9]|[2-8]\p{Nd}{2}|9([01]\p{Nd}|2[0-5]))\p{Nd}{10})$/u.test(
+      /^(6011\p{Nd}{12}|65\p{Nd}{14}|64[4-9]\p{Nd}{13}|622(1(2[6-9]|[3-9]\p{Nd})|[2-8]\p{Nd}{2}|9([01]\p{Nd}|2[0-5]))\p{Nd}{10})$/u.test(
         cardNumber,
       )
     )
