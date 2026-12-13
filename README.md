@@ -72,6 +72,7 @@ Struktura repozytorium: [ADR-003](docs/adr/ADR-003-monorepo-usluga-na-bounded-co
 | `docs/architecture/` | model domeny, maszyny stanów, mapa kontekstów, polityki odporności |
 | `docs/contracts/` | kontrakty OpenAPI usług |
 | [`AGENTS.md`](AGENTS.md) | zasady pracy dla agentów AI |
+| [`.claude/skills/`](.claude/skills/) | procedury dla agentów AI ładowane na żądanie (skille); `.github/copilot-instructions.md` odsyła do `AGENTS.md` |
 
 ## Uwagi z przeglądu
 

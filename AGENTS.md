@@ -72,7 +72,7 @@ Prisma z osobnym modelem persystencji ([ADR-002](docs/adr/ADR-002-prisma-z-osobn
 ## 7. Raporty z laboratoriów
 
 - Przeglądasz projekt względem zadań kursu? Zacznij od `docs/labs/README.md`: każdy raport mapuje wymagania i DoD zadania na pliki w repozytorium.
-- Po zakończeniu zadania z laboratorium zrób przegląd kodu względem treści zadania (polecenia i DoD) i zapisz wynik w `docs/labs/lab-NN.md` według struktury z `docs/labs/README.md`; zaktualizuj tabelę w tym pliku. Wymaganie niespełnione albo zrealizowane inaczej opisz wprost, nie pomijaj go.
+- Po zakończeniu zadania z laboratorium napisz raport skillem [`lab-report`](.claude/skills/lab-report/SKILL.md).
 
 ## 8. Konwencje
 
@@ -86,3 +86,13 @@ Prisma z osobnym modelem persystencji ([ADR-002](docs/adr/ADR-002-prisma-z-osobn
 - Pracę dzielimy na issues: jedno issue na zadanie, kamień milowy (milestone) na lab. Commit lub PR zamykający zadanie odwołuje się do issue (`Closes #N`).
 - Agent przeglądający repozytorium (audyt spójności dokumentów albo dokumentacji z kodem): każdą znalezioną niespójność lub drobny problem zgłoś jako issue z szablonu `.github/ISSUE_TEMPLATE/review-finding.yml` (tytuł `[przegląd] …`, pola: Gdzie, Problem, Sprzeczne z, Oczekiwany stan). Bez dostępu do GitHuba wypisz uwagi w tym samym układzie w raporcie. Przykład komendy `gh issue create` jest w [README](README.md#uwagi-z-przeglądu).
 - Naprawa zgłoszenia: najpierw test lub reguła, która wykrywa problem (gdy da się go sprawdzić automatycznie), potem poprawka.
+
+## 10. Skille (procedury na żądanie)
+
+- `AGENTS.md` zawiera reguły obowiązujące zawsze; powtarzalne procedury są skillami w `.claude/skills/<nazwa>/SKILL.md` (format Agent Skills, czytany m.in. przez Claude Code i GitHub Copilota). `.github/copilot-instructions.md` tylko odsyła do tego pliku.
+- Jeden skill to jedna procedura; treść po polsku, nazwa po angielsku w kebab-case. Reguł z tego pliku skill nie powtarza, tylko do nich odsyła.
+- Skill powstaje, gdy procedura jest faktycznie potrzebna, nie na zapas.
+
+| Skill | Kiedy |
+| --- | --- |
+| [`lab-report`](.claude/skills/lab-report/SKILL.md) | po zakończeniu zadania z laboratorium |
