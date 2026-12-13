@@ -1,0 +1,36 @@
+# services/AGENTS.md – reguły kodu usług
+
+Uzupełnia [główny `AGENTS.md`](../AGENTS.md) (cel, komendy, protokół pracy). Obowiązuje przy każdej zmianie w `services/`. Usługa z własną specyfiką dostaje własny `services/<context>/AGENTS.md`.
+
+Przed zmianą kodu sprawdź specyfikację z mapy dokumentacji w głównym `AGENTS.md`. Nie wymyślaj nazw klas domenowych, wyjątków ani value objectów, jeśli są tam zdefiniowane; jeśli pliku jeszcze nie ma, zapytaj zamiast zgadywać.
+
+## 1. Reguła zależności (Clean Architecture)
+
+Każdy bounded context to osobna aplikacja Nest w `services/<context>/` ([ADR-003](../docs/adr/ADR-003-monorepo-usluga-na-bounded-context.md)). Warstwy to foldery w `src/`: `domain` ← `application` ← `infrastructure` / `presentation`.
+
+- `domain` nie importuje niczego spoza siebie: zero NestJS, Prismy i innych bibliotek infrastrukturalnych.
+- `application` zależy tylko od `domain`; definiuje porty (repozytoria, porty wyjściowe) jako klasy abstrakcyjne lub tokeny `Symbol`.
+- `infrastructure` implementuje porty (Prisma, ACL); jej klasy nie są eksportowane poza moduł usługi.
+- Bounded contexts nie importują się nawzajem.
+
+## 2. Model domenowy
+
+- Stan encji, agregatów i value objectów jest prywatny (`#field` lub `private readonly`); brak publicznych setterów, zmiana stanu tylko przez metody domenowe.
+- Kolekcje agregatu wystawiane jako `ReadonlyArray<T>`.
+- Kwoty pieniężne tylko przez value object `Money` na liczbach całkowitych w groszach ([ADR-004](../docs/adr/ADR-004-kwoty-pieniezne-w-groszach.md)); nigdy `number` z częścią ułamkową. W API kwota to string dziesiętny (`"129.99"`).
+- Identyfikatory jako typy brandowane (`OrderId`, `ProductId`), nie gołe `string`.
+- Naruszenie niezmiennika → wyjątek dziedziczący po `DomainException` z kodem w `snake_case`. Domena nie zna kodów HTTP.
+
+## 3. Persystencja
+
+Prisma z osobnym modelem persystencji ([ADR-002](../docs/adr/ADR-002-prisma-z-osobnym-modelem-persystencji.md)): typy z klienta Prismy nie wychodzą poza `infrastructure`; repozytorium mapuje wiersze na agregaty i z powrotem.
+
+## 4. Testy
+
+- Vitest; testy w plikach `*.spec.ts` obok testowanego kodu, wyłączone z builda (`tsconfig.build.json`).
+- Struktura Arrange–Act–Assert; nazwy `metoda_scenariusz_oczekiwanyRezultat` (np. `validateCard_numberWithDashes_returnsTrue`).
+- Testy domeny na prawdziwych obiektach, bez mocków; zakaz testów tautologicznych (sprawdzających skonfigurowany mock).
+
+## 5. Konwencje kodu
+
+Kod i nazwy domenowe po angielsku, zgodnie z Ubiquitous Language.

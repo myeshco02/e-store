@@ -1,5 +1,5 @@
 # Instrukcje dla GitHub Copilota
 
-Wszystkie zasady pracy agentów AI w tym repozytorium są w [`AGENTS.md`](../AGENTS.md) w korzeniu repozytorium. Przeczytaj go przed każdą zmianą i stosuj w całości; ten plik niczego nie dodaje ani nie zmienia.
+Zasady pracy agentów AI w tym repozytorium zaczynają się w [`AGENTS.md`](../AGENTS.md) w korzeniu repozytorium. To indeks: przeczytaj go przed każdą zmianą, a przy pracy w `services/` lub `docs/` także `AGENTS.md` z tego katalogu. Ten plik niczego nie dodaje ani nie zmienia.
 
 Procedury na żądanie (skille) są w [`.claude/skills/`](../.claude/skills/).

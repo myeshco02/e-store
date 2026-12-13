@@ -13,7 +13,7 @@ Siły:
 
 * **Dokładność.** Sumy zamówień i faktur muszą się zgadzać co do grosza.
 * **Rodzaj operacji.** Dziś: dodawanie, odejmowanie, porównywanie i mnożenie przez liczbę sztuk. Później: procenty (VAT 23/8/5/0%, rabaty procentowe), czyli mnożenie przez ułamek i zaokrąglanie.
-* **Czysta domena.** Warstwa `domain` nie ma zależności zewnętrznych, a testy architektury mają to pilnować ([AGENTS.md](../../AGENTS.md)).
+* **Czysta domena.** Warstwa `domain` nie ma zależności zewnętrznych, a testy architektury mają to pilnować ([services/AGENTS.md](../../services/AGENTS.md)).
 * **Persystencja.** Prisma zwraca kolumny `Decimal` jako obiekty `Prisma.Decimal`, czyli decimal.js ([ADR-002](ADR-002-prisma-z-osobnym-modelem-persystencji.md)).
 * **Jedna waluta (PLN)** z dwoma miejscami po przecinku.
 

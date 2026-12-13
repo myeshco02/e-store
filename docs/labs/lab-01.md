@@ -46,7 +46,7 @@ Usługa `catalog` ([`services/catalog`](../../services/catalog)) w NestJS: CRUD 
 | Autor zmian | stały `SYSTEM_USER_ID` (`00000000-0000-0000-0000-000000000000`) | Usługa nie ma jeszcze uwierzytelniania |
 | `category` jako obiekt | żądanie przyjmuje `categoryId`, odpowiedź zwraca pełny obiekt `category`; 3 kategorie startowe, lista pod `GET /api/categories` | Produkt odwołuje się do istniejącej kategorii; tworzenie kategorii nie było w zakresie |
 | `DELETE` usuwa produkt | `DELETE` ustawia `deleted = true` (usunięcie logiczne) i zwraca 204; usunięty produkt nie jest zwracany (404) | Zgodnie z opisem pola `deleted` w specyfikacji modelu |
-| Publiczne właściwości modelu | stan prywatny, odczyt przez gettery, zmiana przez `update()` i `markDeleted()`, które zapisują `updatedAt` / `updatedBy` | Reguły modelu domenowego projektu ([AGENTS.md](../../AGENTS.md)) |
+| Publiczne właściwości modelu | stan prywatny, odczyt przez gettery, zmiana przez `update()` i `markDeleted()`, które zapisują `updatedAt` / `updatedBy` | Reguły modelu domenowego projektu ([services/AGENTS.md](../../services/AGENTS.md)) |
 | Kolekcja w kontrolerze | warstwy `domain` / `application` / `infrastructure` / `presentation`: kontroler → `ProductCatalogService` → port `ProductRepository` → implementacja w pamięci | Struktura docelowa projektu ([ADR-003](../adr/ADR-003-monorepo-usluga-na-bounded-context.md)); później baza danych zastąpi tylko adapter |
 
 Poza zakresem zadania dodano: walidację żądań (400), mapowanie błędów na 404 i 422 ([`error.filter.ts`](../../services/catalog/src/presentation/error.filter.ts)) oraz dokumentację OpenAPI (Swagger). Testy automatyczne powstają od Lab 2, zgodnie z kolejnością materiału.
