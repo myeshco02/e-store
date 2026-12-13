@@ -70,7 +70,8 @@ Szczegóły i uzasadnienia: [`services/AGENTS.md`](services/AGENTS.md).
 - **Zasada harcerza:** zmiana w kodzie lub decyzji od razu aktualizuje dokumenty i reguły, których dotyczy; zauważoną nieaktualność, sprzeczność, brak albo zbyt duży plik poprawiasz przy okazji. Każda informacja ma jedno miejsce, gdzie indziej tylko odnośnik. Piszesz zwięźle, na temat i tylko wtedy, gdy dokument jest potrzebny.
 - Linki w Markdownie: standardowa składnia `[tekst](ścieżka)` ze ścieżką relatywną, bez linków `[[wiki]]`, żeby działały na GitHubie i w edytorach Markdown.
 - Przeglądasz projekt względem zadań kursu? Zacznij od [`docs/labs/README.md`](docs/labs/README.md).
-- Pracę dzielimy na issues: jedno issue na zadanie, kamień milowy (milestone) na lab. Commit lub PR zamykający zadanie odwołuje się do issue (`Closes #N`).
+- Pracę dzielimy na issues: jedno issue na zadanie, kamień milowy (milestone) na lab.
+- **Lab:** gałąź `lab/<kurs>-NN` (np. `lab/anc-03`) → PR z odnośnikiem do raportu i `Closes #N` → scalenie do `main` po zielonym CI → tag z adnotacją `<kurs>-lab-NN` (np. `anc-lab-03`) na tym commicie. Tag to niezmienny stan oddanego laba; link do niego trafia do tabeli w [`docs/labs/README.md`](docs/labs/README.md). Drobne zmiany poza labami (konfiguracja, reguły) mogą iść prosto na `main`.
 - Agent przeglądający repozytorium (audyt spójności dokumentów albo dokumentacji z kodem): każdą znalezioną niespójność lub drobny problem zgłoś jako issue z szablonu `.github/ISSUE_TEMPLATE/review-finding.yml` (tytuł `[przegląd] …`, pola: Gdzie, Problem, Sprzeczne z, Oczekiwany stan). Bez dostępu do GitHuba wypisz uwagi w tym samym układzie w raporcie. Przykład komendy `gh issue create` jest w [README](README.md#uwagi-z-przeglądu).
 - Naprawa zgłoszenia: najpierw test lub reguła, która wykrywa problem (gdy da się go sprawdzić automatycznie), potem poprawka.
 

@@ -2,10 +2,12 @@
 
 Projekt realizuje zadania kursu „Zaawansowany ASP.NET Core” w NestJS + TypeScript. Każdy raport pokazuje, jak wymagania zadania zostały spełnione w tej technologii i gdzie to sprawdzić.
 
-| Lab | Temat | Raport |
-| --- | --- | --- |
-| 1 | Pierwsza usługa Web API | [lab-01.md](lab-01.md) |
-| 2 | Testy jednostkowe i TDD | [lab-02.md](lab-02.md) |
+| Lab | Temat | Raport | Stan |
+| --- | --- | --- | --- |
+| 1 | Pierwsza usługa Web API | [lab-01.md](lab-01.md) | [`anc-lab-01`](https://github.com/myeshco02/e-store/tree/anc-lab-01) |
+| 2 | Testy jednostkowe i TDD | [lab-02.md](lab-02.md) | [`anc-lab-02`](https://github.com/myeshco02/e-store/tree/anc-lab-02) |
+
+Kolumna „Stan” prowadzi do tagu: repozytorium dokładnie w chwili oddania laba. Raport i kod pod tagiem są ze sobą zgodne; późniejsze zmiany są na `main`.
 
 ## Budowa raportu
 

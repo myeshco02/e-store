@@ -22,6 +22,13 @@ Raport mapuje wymagania zadania na pliki w repozytorium tak, żeby osoba lub age
 6. **Zapisz** `docs/labs/lab-NN.md` według sekcji z [`docs/labs/README.md`](../../../docs/labs/README.md) (Zakres, Realizacja z tabelą DoD, Odstępstwa od materiałów, Weryfikacja) i dopisz wiersz do tabeli w tym pliku.
 7. **Sprawdź raport:** każdy odnośnik prowadzi do istniejącego pliku (ścieżki relatywne), hashe commitów istnieją (`git log`), w treści nie ma ocen ani uwag o przebiegu zajęć.
 
+## Po scaleniu PR
+
+Gdy PR laba jest scalony do `main`, a CI na tym commicie jest zielone (proces z sekcji 5 [`AGENTS.md`](../../../AGENTS.md)):
+
+1. `git tag -a <kurs>-lab-NN -m "<Kurs> Lab N: <temat>"` na commicie scalenia i `git push origin <kurs>-lab-NN`.
+2. W tabeli w `docs/labs/README.md` uzupełnij kolumnę „Stan” linkiem `https://github.com/myeshco02/e-store/tree/<kurs>-lab-NN`.
+
 ## Zasady
 
 - Raport opisuje projekt, nie przebieg pracy: bez narracji „najpierw zrobiłem…”, chyba że kolejność jest wymaganiem zadania (np. cykl Red → Green widoczny w historii commitów).
