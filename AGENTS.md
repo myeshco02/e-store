@@ -78,6 +78,7 @@ Prisma z osobnym modelem persystencji ([ADR-002](docs/adr/ADR-002-prisma-z-osobn
 
 - Kod i nazwy domenowe: po angielsku (zgodnie z Ubiquitous Language). Dokumentacja w `docs/`: po polsku.
 - Każda nowa decyzja architektoniczna → nowy plik w `docs/adr/`.
+- Dokumentacja według zasady harcerza: zmiana w kodzie lub decyzji od razu aktualizuje dokumenty, których dotyczy, a zauważoną nieaktualność lub sprzeczność poprawiasz przy okazji. Każda informacja ma jedno miejsce, gdzie indziej tylko odnośnik. Piszesz zwięźle, na temat i tylko wtedy, gdy dokument jest potrzebny.
 - Linki w Markdownie: standardowa składnia `[tekst](ścieżka)` ze ścieżką relatywną, bez linków `[[wiki]]`, żeby działały na GitHubie i w edytorach Markdown. Diagramy jako bloki `mermaid`.
 
 ## 9. Issues i przegląd repozytorium
