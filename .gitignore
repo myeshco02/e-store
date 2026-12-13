@@ -23,3 +23,6 @@ coverage/
 
 # Obsidian (lokalna konfiguracja vaulta)
 .obsidian/
+
+# Worktrees sesji (lokalizacja aplikacji Claude Code Desktop)
+.claude/worktrees/
