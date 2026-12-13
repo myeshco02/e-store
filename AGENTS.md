@@ -26,7 +26,9 @@ Nie wymyślaj nazw klas domenowych, wyjątków ani value objectów, jeśli są z
 
 W jednej usłudze: `pnpm --filter @e-store/<context> <skrypt>`.
 
-Zadanie jest skończone dopiero, gdy `pnpm build`, `pnpm test` i `pnpm lint` przechodzą.
+Zadanie jest skończone dopiero, gdy `pnpm build`, `pnpm test` i `pnpm lint` przechodzą. To samo sprawdza CI (`.github/workflows/ci.yml`) przy każdym pushu na `main` i w każdym PR.
+
+Repo musi działać bez mise: Docker Compose albo Node ≥ 24 + pnpm z `packageManager` (Windows, Linux, macOS). Po zmianach konfiguracji sprawdź czystą instalację bez mise i obraz Dockera.
 
 ## 3. Protokół pracy (Plan → Red → Green)
 
@@ -67,3 +69,10 @@ Prisma z osobnym modelem persystencji ([ADR-002](docs/adr/ADR-002-prisma-z-osobn
 
 - Kod i nazwy domenowe: po angielsku (zgodnie z Ubiquitous Language). Dokumentacja w `docs/`: po polsku.
 - Każda nowa decyzja architektoniczna → nowy plik w `docs/adr/`.
+- Linki w Markdownie: standardowa składnia `[tekst](ścieżka)` ze ścieżką relatywną, bez linków `[[wiki]]`, żeby działały na GitHubie i w edytorach Markdown. Diagramy jako bloki `mermaid`.
+
+## 9. Issues i przegląd repozytorium
+
+- Pracę dzielimy na issues: jedno issue na zadanie, kamień milowy (milestone) na lab. Commit lub PR zamykający zadanie odwołuje się do issue (`Closes #N`).
+- Agent przeglądający repozytorium (audyt spójności dokumentów albo dokumentacji z kodem): każdą znalezioną niespójność lub drobny problem zgłoś jako issue z szablonu `.github/ISSUE_TEMPLATE/review-finding.yml` (tytuł `[przegląd] …`, pola: Gdzie, Problem, Sprzeczne z, Oczekiwany stan). Bez dostępu do GitHuba wypisz uwagi w tym samym układzie w raporcie. Przykład komendy `gh issue create` jest w [README](README.md#uwagi-z-przeglądu).
+- Naprawa zgłoszenia: najpierw test lub reguła, która wykrywa problem (gdy da się go sprawdzić automatycznie), potem poprawka.

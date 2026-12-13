@@ -1,0 +1,32 @@
+name: Uwaga z przeglądu
+description: Niespójność między dokumentami, kontraktami i kodem albo inny drobny problem znaleziony podczas przeglądu repozytorium.
+title: "[przegląd] "
+labels: ["review-finding"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Gdzie
+      description: Plik i miejsce (ścieżka, sekcja, linia).
+      placeholder: docs/architecture/context-map.md, sekcja ACL
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Co jest niespójne lub błędne.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Sprzeczne z
+      description: Dokument, kontrakt, test lub kod, z którym jest sprzeczność (jeśli dotyczy).
+  - type: textarea
+    id: expected
+    attributes:
+      label: Oczekiwany stan
+      description: Jak powinno być po poprawce.
+    validations:
+      required: true

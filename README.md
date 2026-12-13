@@ -1,5 +1,7 @@
 # e-store
 
+[![CI](https://github.com/myeshco02/e-store/actions/workflows/ci.yml/badge.svg)](https://github.com/myeshco02/e-store/actions/workflows/ci.yml)
+
 Backend systemu e-commerce zbudowany zgodnie z Clean Architecture, DDD i TDD, rozwijany docelowo do mikroserwisów komunikujących się ze sobą.
 
 ## Dla prowadzącego
@@ -8,6 +10,7 @@ Projekt realizuje zadania kursu „Zaawansowany ASP.NET Core” w **NestJS + Typ
 
 - **Raporty z laboratoriów:** [`docs/labs/`](docs/labs/). Każdy raport mapuje wymagania i kryteria odbioru (DoD) zadania na konkretne pliki w repozytorium oraz podaje komendy do weryfikacji.
 - **Agenci AI przeglądający kod:** zacznijcie od [`docs/labs/README.md`](docs/labs/README.md), a zasady architektury są w [`AGENTS.md`](AGENTS.md).
+- **Uwagi z przeglądu:** znaleziona niespójność lub drobny błąd? Zgłoście go jako issue (sekcja [Uwagi z przeglądu](#uwagi-z-przeglądu)).
 
 ## Uruchomienie
 
@@ -69,3 +72,18 @@ Struktura repozytorium: [ADR-003](docs/adr/ADR-003-monorepo-usluga-na-bounded-co
 | `docs/architecture/` | model domeny, maszyny stanów, mapa kontekstów, polityki odporności |
 | `docs/contracts/` | kontrakty OpenAPI usług |
 | [`AGENTS.md`](AGENTS.md) | zasady pracy dla agentów AI |
+
+## Uwagi z przeglądu
+
+Prośba do osób i agentów AI przeglądających repozytorium: jeśli znajdziecie niespójność między dokumentami (`docs/architecture/`, `docs/adr/`, `docs/contracts/`), rozbieżność dokumentacji z kodem albo inny drobny problem, zgłoście go jako issue z szablonu **Uwaga z przeglądu**. Każde zgłoszenie trafia do kolejki poprawek.
+
+Agent z dostępem do GitHub CLI może założyć zgłoszenie tak:
+
+```bash
+gh issue create --repo myeshco02/e-store --title "[przegląd] <krótki opis>" --body "Gdzie: <plik i sekcja>
+Problem: <co jest niespójne>
+Sprzeczne z: <dokument, kontrakt lub kod>
+Oczekiwany stan: <jak powinno być>"
+```
+
+Bez dostępu do GitHuba wystarczy lista uwag w tym samym układzie (Gdzie, Problem, Sprzeczne z, Oczekiwany stan) w raporcie z przeglądu.
