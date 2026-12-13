@@ -4,6 +4,15 @@ Zasady pracy dla agentów AI w tym repozytorium. Dla ludzi: [README.md](README.m
 
 Backend e-commerce w **NestJS + TypeScript**. Materiały kursu „Zaawansowany ASP.NET Core”, na których opiera się projekt, pokazują przykłady w C# / .NET ([ADR-001](docs/adr/ADR-001-nestjs-typescript-zamiast-dotnet.md)): realizuj **zagadnienie** odpowiednikiem w TypeScript, nigdy nie proponuj kodu ani narzędzi .NET.
 
+## Cel i zasada nadrzędna
+
+Celem jest dobrze zaprojektowany i dobrze napisany system: poprawna architektura (Clean Architecture, DDD), zgodność ze standardami i dobrymi praktykami, prosty i czytelny kod. Polecenia i przykłady z materiałów to wymagania do spełnienia co do istoty zagadnienia, a nie przepis do wykonania 1:1.
+
+- Gdy dosłowne wykonanie polecenia lub przykładu prowadziłoby do gorszego rozwiązania (np. mnożenie klas, warstw albo abstrakcji bez uzasadnienia, łamanie reguł z tego pliku, kod niezgodny ze standardem), zrealizuj zagadnienie poprawnie.
+- Każde takie odstępstwo jest jawne i uzasadnione: w raporcie z laboratorium (sekcja „Odstępstwa od materiałów”), a gdy dotyczy architektury, także w ADR. Wymagania nie pomija się po cichu.
+- Zanim odejdziesz od polecenia albo kryterium odbioru, zapytaj użytkownika.
+- Prostota: najmniejsza liczba elementów, która w pełni spełnia wymaganie i reguły architektury.
+
 ## 1. Mapa dokumentacji (źródło prawdy)
 
 Przed zmianą kodu sprawdź specyfikację w `docs/`:
