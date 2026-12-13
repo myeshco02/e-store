@@ -20,3 +20,7 @@ node_modules/
 dist/
 coverage/
 *.tsbuildinfo
+
+# Przestrzeń lokalna: materiały kursów, notatki, pliki robocze (opis w local/README.md)
+local/
+CLAUDE.local.md
