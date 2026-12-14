@@ -17,6 +17,14 @@ Dokumenty muszą być ze sobą zgodne: te same nazwy usług, agregatów, niezmie
 | Katalog | Zasady |
 | --- | --- |
 | `docs/adr/` | Format Nygarda, plik `ADR-NNN-krotki-opis.md`. Każda nowa decyzja architektoniczna → nowy ADR; przyjętej decyzji nie łamie się bez nowego ADR, który ją zastępuje. |
-| `docs/architecture/` | Model domeny, maszyny stanów (`stateDiagram-*.md`), mapa kontekstów, funkcje przystosowania i pozostałe specyfikacje. Diagramy jako bloki `mermaid`. |
+| `docs/architecture/` | Model domeny, maszyny stanów (`stateDiagram-*.md`), mapa kontekstów, funkcje przystosowania i pozostałe specyfikacje. Diagramy jako bloki `mermaid`. Tablica Event Storming (narzędzie zewnętrzne): `event-storming.md` z eksportem `event-storming.png` i linkiem do tablicy; po zmianie tablicy podmieniasz eksport. |
 | `docs/contracts/` | Kontrakty OpenAPI usług (`openapi-<service>.yaml`). |
-| `docs/labs/` | Raporty z laboratoriów według [`docs/labs/README.md`](labs/README.md); pisze je skill [`lab-report`](../.claude/skills/lab-report/SKILL.md). |
+| `docs/labs/` | Raporty z laboratoriów ANC i tabela artefaktów AA według [`docs/labs/README.md`](labs/README.md); raporty pisze skill [`lab-report`](../.claude/skills/lab-report/SKILL.md). |
+
+## 4. Sprawdzanie
+
+Odnośniki relatywne i kotwice w plikach `*.md` sprawdza CI (zadanie `docs-links`, lychee w trybie offline). Lokalnie, z korzenia repo:
+
+```bash
+docker run --rm -v "$PWD":/input:ro -w /input lycheeverse/lychee --offline --include-fragments --exclude-path node_modules --exclude-path .claude/worktrees './**/*.md'
+```

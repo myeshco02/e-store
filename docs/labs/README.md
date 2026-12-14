@@ -1,15 +1,21 @@
 # Raporty z laboratoriów
 
-Projekt realizuje zadania kursu „Zaawansowany ASP.NET Core” w NestJS + TypeScript. Każdy raport pokazuje, jak wymagania zadania zostały spełnione w tej technologii i gdzie to sprawdzić.
+Projekt realizuje zadania dwóch kursów: „Zaawansowany ASP.NET Core” (ANC, kod w NestJS + TypeScript) i „Architektura Aplikacji” (AA, dokumentacja architektury). Kolumna „Stan” prowadzi do tagu `<kurs>-lab-NN`: repozytorium dokładnie w chwili oddania laba. Raport i kod pod tagiem są ze sobą zgodne; późniejsze zmiany są na `main`.
+
+## Zaawansowany ASP.NET Core
+
+Każdy raport pokazuje, jak wymagania zadania zostały spełnione w NestJS + TypeScript i gdzie to sprawdzić.
 
 | Lab | Temat | Raport | Stan |
 | --- | --- | --- | --- |
 | 1 | Pierwsza usługa Web API | [lab-01.md](lab-01.md) | [`anc-lab-01`](https://github.com/myeshco02/e-store/tree/anc-lab-01) |
 | 2 | Testy jednostkowe i TDD | [lab-02.md](lab-02.md) | [`anc-lab-02`](https://github.com/myeshco02/e-store/tree/anc-lab-02) |
 
-Kolumna „Stan” prowadzi do tagu: repozytorium dokładnie w chwili oddania laba. Raport i kod pod tagiem są ze sobą zgodne; późniejsze zmiany są na `main`.
+## Architektura Aplikacji
 
-## Budowa raportu
+Wynikiem laba AA jest artefakt w `docs/architecture/` (miejsca według [`docs/AGENTS.md`](../AGENTS.md)), więc osobnego raportu nie ma: wiersz tabeli prowadzi do artefaktu. Odstępstwa od materiałów trafiają pod tabelę (dokumenty w `docs/architecture/` nie odwołują się do labów), a decyzje architektoniczne do ADR. Wiersze dochodzą przy oddaniu laba, w układzie: Lab, Temat, Artefakt, Stan.
+
+## Budowa raportu (ANC)
 
 Każdy plik `lab-NN.md` ma te same sekcje:
 

@@ -22,3 +22,11 @@ jobs:
       - run: pnpm build
       - run: pnpm test
       - run: pnpm lint
+
+  docs-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          args: --offline --no-progress --include-fragments --exclude-path node_modules './**/*.md'
