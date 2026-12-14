@@ -16,6 +16,7 @@ Dokumenty muszą być ze sobą zgodne: te same nazwy usług, agregatów, niezmie
 
 | Katalog | Zasady |
 | --- | --- |
+| `vision.md` | Wizja produktu: oferta, odbiorcy, wyróżnik, role, zakres. Bez modelu domeny (agregaty, niezmienniki, granice), który ma miejsce w `docs/architecture/`. |
 | `docs/adr/` | Format Nygarda, plik `ADR-NNN-krotki-opis.md`. Każda nowa decyzja architektoniczna → nowy ADR; przyjętej decyzji nie łamie się bez nowego ADR, który ją zastępuje. |
 | `docs/architecture/` | Model domeny, maszyny stanów (`stateDiagram-*.md`), mapa kontekstów, funkcje przystosowania i pozostałe specyfikacje. Diagramy jako bloki `mermaid`. Tablica Event Storming (narzędzie zewnętrzne): `event-storming.md` z eksportem `event-storming.png` i linkiem do tablicy; po zmianie tablicy podmieniasz eksport. |
 | `docs/contracts/` | Kontrakty OpenAPI usług (`openapi-<service>.yaml`). |

@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/myeshco02/e-store/actions/workflows/ci.yml/badge.svg)](https://github.com/myeshco02/e-store/actions/workflows/ci.yml)
 
-Backend systemu e-commerce zbudowany zgodnie z Clean Architecture, DDD i TDD, rozwijany docelowo do mikroserwisów komunikujących się ze sobą.
+Backend sklepu internetowego palarni kawy, z subskrypcją świeżo palonych kaw jako wyróżnikiem ([wizja produktu](docs/vision.md)). Zbudowany zgodnie z Clean Architecture, DDD i TDD, rozwijany docelowo do mikroserwisów komunikujących się ze sobą.
 
 ## Dla prowadzącego
 
-Projekt realizuje zadania kursu „Zaawansowany ASP.NET Core” w **NestJS + TypeScript** (zamiast C# / .NET) z **Prismą** jako ORM. Odpowiedniki narzędzi z materiałów kursu (xUnit → Vitest, EF Core → Prisma, NetArchTest → dependency-cruiser itd.) są w tabeli w [ADR-001](docs/adr/ADR-001-nestjs-typescript-zamiast-dotnet.md).
+Projekt realizuje zadania dwóch kursów: „Architektura Aplikacji” (dokumentacja w `docs/`) i „Zaawansowany ASP.NET Core”, ten drugi w **NestJS + TypeScript** (zamiast C# / .NET) z **Prismą** jako ORM. Odpowiedniki narzędzi z materiałów kursu (xUnit → Vitest, EF Core → Prisma, NetArchTest → dependency-cruiser itd.) są w tabeli w [ADR-001](docs/adr/ADR-001-nestjs-typescript-zamiast-dotnet.md).
 
 - **Raporty z laboratoriów:** [`docs/labs/`](docs/labs/). Każdy raport mapuje wymagania i kryteria odbioru (DoD) zadania na konkretne pliki w repozytorium oraz podaje komendy do weryfikacji.
 - **Agenci AI przeglądający kod:** zacznijcie od [`docs/labs/README.md`](docs/labs/README.md), a zasady architektury są w [`AGENTS.md`](AGENTS.md).
@@ -67,6 +67,7 @@ Struktura repozytorium: [ADR-003](docs/adr/ADR-003-monorepo-usluga-na-bounded-co
 
 | Ścieżka | Zawartość |
 | --- | --- |
+| [`docs/vision.md`](docs/vision.md) | wizja produktu: co sprzedajemy, komu, wyróżnik, zakres |
 | [`docs/labs/`](docs/labs/) | raporty z laboratoriów: wymagania, realizacja, weryfikacja |
 | [`docs/adr/`](docs/adr/) | decyzje architektoniczne (ADR) |
 | `docs/architecture/` | model domeny, maszyny stanów, mapa kontekstów, polityki odporności |
