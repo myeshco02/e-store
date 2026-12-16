@@ -19,6 +19,7 @@ Klient co miesiąc dostaje zestaw kaw wypalonych najwyżej 14 dni wcześniej, za
 - **Oferta:** decyzje sprzedażowe: opis, metoda parzenia (espresso, przelew), półka (Klasyczna, Odkrywcza, Rarytas), opakowania i ceny, kawy promowane na stronie głównej.
 - **Premiery limited:** mikroloty sprzedawane jednorazowo, z ograniczoną pulą i limitem na klienta.
 - **Promocje:** akcje czasowe, kody rabatowe i rabat za zapis do newslettera. Promocje się nie łączą.
+- **Reguły sprzedaży ustawia firma:** limity na klienta, progi, czasy rezerwacji i zasady kodów rabatowych zmienia się w systemie, bez zmian w kodzie.
 
 ## Główny przepływ
 
