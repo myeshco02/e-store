@@ -27,7 +27,7 @@ Klient co miesiąc dostaje pakiet kaw wypalonych najwyżej 14 dni wcześniej, za
 2. Klient zakłada subskrypcję: wariant, adres, karta płatnicza.
 3. W cyklu miesięcznym system kompletuje pakiet ze świeżych partii i rezerwuje sztuki.
 4. Procesor płatności obciąża kartę; powstaje paragon albo faktura.
-5. Paczka wyjeżdża, a klient dostaje powiadomienie w czasie rzeczywistym.
+5. Przesyłka wyjeżdża, a klient dostaje powiadomienie w czasie rzeczywistym.
 
 Gdy płatność się nie uda, system zwalnia rezerwację, ponawia obciążenie, a po kilku próbach wstrzymuje subskrypcję. Obok subskrypcji działa sprzedaż jednorazowa, w tym premiery limited, w których wielu klientów walczy o ostatnie sztuki.
 
