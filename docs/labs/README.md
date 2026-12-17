@@ -13,7 +13,16 @@ Każdy raport pokazuje, jak wymagania zadania zostały spełnione w NestJS + Typ
 
 ## Architektura Aplikacji
 
-Wynikiem laba AA jest artefakt w `docs/architecture/` (miejsca według [`docs/AGENTS.md`](../AGENTS.md)), więc osobnego raportu nie ma: wiersz tabeli prowadzi do artefaktu. Odstępstwa od materiałów trafiają pod tabelę (dokumenty w `docs/architecture/` nie odwołują się do labów), a decyzje architektoniczne do ADR. Wiersze dochodzą przy oddaniu laba, w układzie: Lab, Temat, Artefakt, Stan.
+Wynikiem laba AA jest artefakt w `docs/architecture/` (miejsca według [`docs/AGENTS.md`](../AGENTS.md)), więc osobnego raportu nie ma: wiersz tabeli prowadzi do artefaktu. Odstępstwa od materiałów trafiają pod tabelę (dokumenty w `docs/architecture/` nie odwołują się do labów), a decyzje architektoniczne do ADR. Wiersze dochodzą przy oddaniu laba.
+
+| Lab | Temat | Artefakt | Stan |
+| --- | --- | --- | --- |
+| 1 | Event Storming: sprzedaż kawy | [event-storming.md](../architecture/event-storming.md) | – |
+
+Odstępstwa od materiałów:
+
+- **Lab 1, narzędzie:** tablica w Claude (artefakt typu Whiteboard) zamiast MS Teams Whiteboard; materiały dopuszczają dowolną wirtualną tablicę (Miro, Mural, FigJam). Oddajemy eksport PNG i tekstową wersję tablicy z diagramami Mermaid, czytelną także dla agentów przeglądających repozytorium.
+- **Lab 1, układ:** jak w przykładzie z materiałów (wiersze według rodzaju karteczek, kolumna to krok), z dwiema zmianami: wiersz „Decyzje” pod hot spotami, bo każdy hot spot ma rozstrzygnięcie, oraz warianty z własną komendą w osobnych kolumnach, żeby nie zgubić ich komend i agregatów.
 
 ## Budowa raportu (ANC)
 

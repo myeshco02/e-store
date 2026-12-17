@@ -27,7 +27,8 @@ Celem jest dobrze zaprojektowany i dobrze napisany system: poprawna architektura
 Źródła prawdy dla kodu (sprawdź przed zmianą; nie wymyślaj nazw, które są tu zdefiniowane, a gdy pliku brak, zapytaj):
 
 - `docs/adr/` – decyzje architektoniczne.
-- `docs/architecture/aggregates-and-invariants.md` – Ubiquitous Language, value objects, silnie typowane ID, niezmienniki, scenariusze Given–When–Then.
+- `docs/architecture/event-storming.md` – procesy (zdarzenia, komendy, polityki), granice kontekstów i słownik języka wszechobecnego (Ubiquitous Language) z propozycjami nazw w kodzie.
+- `docs/architecture/aggregates-and-invariants.md` – value objects, silnie typowane ID, niezmienniki, scenariusze Given–When–Then (nazwy według słownika z `event-storming.md`).
 - `docs/architecture/stateDiagram-*.md` – maszyny stanów agregatów i operacje zakazane w danych stanach.
 - `docs/architecture/context-map.md` – bounded contexts, relacje i specyfikacja ACL.
 - `docs/contracts/openapi-*.yaml` – kontrakty HTTP usług.
