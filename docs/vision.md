@@ -11,7 +11,7 @@ e-store to backend sklepu internetowego średniej palarni kawy speciality. Dokum
 
 ## Wyróżnik: subskrypcja i świeżość
 
-Klient co miesiąc dostaje zestaw kaw wypalonych najwyżej 14 dni wcześniej, za każdym razem z nowymi kawami. Zestaw ma dwa warianty, espresso i przelew, a jego skład wynika z półek oferty i reguły rotacji. Stan prowadzimy w partiach z datą wypału, więc system wie, jak świeża jest każda sztuka. Starsze partie trafiają do sprzedaży z przeceną, a najstarsze wypadają z oferty.
+Klient co miesiąc dostaje pakiet kaw wypalonych najwyżej 14 dni wcześniej, za każdym razem z nowymi kawami. Pakiet ma dwa warianty, espresso i przelew, a jego skład wynika z półek oferty i reguły rotacji. Stan prowadzimy w partiach z datą wypału, więc system wie, jak świeża jest każda sztuka. Starsze partie trafiają do sprzedaży z przeceną, a najstarsze wypadają z oferty.
 
 ## Oferta
 
@@ -25,7 +25,7 @@ Klient co miesiąc dostaje zestaw kaw wypalonych najwyżej 14 dni wcześniej, za
 
 1. Pracownik palarni przyjmuje partię wypału.
 2. Klient zakłada subskrypcję: wariant, adres, karta płatnicza.
-3. W cyklu miesięcznym system kompletuje zestaw ze świeżych partii i rezerwuje sztuki.
+3. W cyklu miesięcznym system kompletuje pakiet ze świeżych partii i rezerwuje sztuki.
 4. Procesor płatności obciąża kartę; powstaje paragon albo faktura.
 5. Paczka wyjeżdża, a klient dostaje powiadomienie w czasie rzeczywistym.
 
