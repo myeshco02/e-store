@@ -13,7 +13,8 @@ export class PrismaService
 
   /** Fails the start, not the first request, when the database is unreachable. */
   async onModuleInit(): Promise<void> {
-    await this.$connect();
+    // With a driver adapter $connect() opens no connection; a query does.
+    await this.$queryRaw`SELECT 1`;
   }
 
   async onModuleDestroy(): Promise<void> {

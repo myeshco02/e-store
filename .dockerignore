@@ -4,3 +4,5 @@
 .git
 **/.env
 **/src/infrastructure/prisma/generated
+**/.env.*
+!**/.env.example

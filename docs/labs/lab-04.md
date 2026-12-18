@@ -26,14 +26,14 @@ Usługa [`subscriptions`](../../services/subscriptions/) zapisuje agregat `Subsc
 
 ### Przebieg TDD w historii commitów
 
-Commity Red mają testy przed kodem (moduł jeszcze nie istnieje albo brakuje metody).
+Commity Red mają testy przed kodem (moduł jeszcze nie istnieje, brakuje metody albo zachowanie jest błędne).
 
 | Krok | Red | Green |
 | --- | --- | --- |
 | Mapper migawki agregatu na wiersz bazy | `3c6cb05` | `a122e6d` |
 | Lista, rezygnacja, test kontraktowy adapterów (w pamięci i PostgreSQL) | `740f369` | `dcd556c` |
 | Przełączanie adaptera i idempotentne dane startowe | `399781c` | `74329b9` |
-| Kontrakt dla wszystkich stanów agregatu i stała kolejność listy (po przeglądzie) | `56a9e82` | `1ef5601` |
+| Stała kolejność listy (po przeglądzie; w tym samym Red testy kontraktu dla wszystkich stanów agregatu opisują już działające zachowanie, więc czerwony jest tylko test kolejności) | `56a9e82` | `1ef5601` |
 
 ### Kryteria odbioru (DoD)
 
@@ -75,8 +75,8 @@ pnpm test:integration   # wymaga Dockera
 
 Wyniki:
 
-- **`pnpm test`:** `subscriptions` ma 89 testów (53 domeny, 9 aplikacji, 27 infrastruktury), `payments` ma 50; 0 błędów.
-- **`pnpm test:integration`:** 11 testów kontraktu na PostgreSQL.
+- **`pnpm test`:** `subscriptions` ma 90 testów (53 domeny, 9 aplikacji, 28 infrastruktury), `payments` ma 50; 0 błędów.
+- **`pnpm test:integration`:** 13 testów: 12 testów kontraktu na PostgreSQL i 1 test startu przy niedostępnej bazie.
 - **Lint:** bez uwag.
 
 API z bazą PostgreSQL:
