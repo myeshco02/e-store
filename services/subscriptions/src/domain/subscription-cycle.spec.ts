@@ -26,11 +26,11 @@ describe('SubscriptionCycle', () => {
   });
 
   it.each([
-    ['2026-12', SubscriptionCycle.of(2026, 12), true],
-    ['2027-03', SubscriptionCycle.of(2027, 3), false],
+    ['2026-12', 'True', SubscriptionCycle.of(2026, 12), true],
+    ['2027-03', 'False', SubscriptionCycle.of(2027, 3), false],
   ])(
     'isBefore_%s_comparedWithMarch2027_returns%s',
-    (_label, cycle, expected) => {
+    (_cycle, _result, cycle, expected) => {
       // Act
       const before = cycle.isBefore(SubscriptionCycle.of(2027, 3));
 

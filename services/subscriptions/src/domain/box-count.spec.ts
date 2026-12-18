@@ -35,9 +35,9 @@ describe('BoxCount', () => {
   });
 
   it.each([
-    [11, true],
-    [10, false],
-  ])('exceeds_count%sWithLimitTen_returns%s', (value, expected) => {
+    [11, 'True', true],
+    [10, 'False', false],
+  ])('exceeds_count%sWithLimitTen_returns%s', (value, _label, expected) => {
     // Arrange
     const limit = BoxCountLimit.of(10);
 

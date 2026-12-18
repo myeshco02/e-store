@@ -338,34 +338,60 @@ describe('Subscription', () => {
 
   // Forbidden operations from the state diagram notes (INV-02).
   it.each([
-    ['ACTIVE', 'planPause', (s: Subscription) => s.planPause()],
+    ['planPause', 'active', 'ACTIVE', (s: Subscription) => s.planPause()],
     [
-      'ACTIVE',
       'cancelPlannedChange',
+      'active',
+      'ACTIVE',
       (s: Subscription) => s.cancelPlannedChange(),
     ],
     [
-      'PAUSED',
       'changeBoxCount',
+      'paused',
+      'PAUSED',
       (s: Subscription) => s.changeBoxCount(BoxCount.of(3), LIMIT),
     ],
-    ['PAUSED', 'pause', (s: Subscription) => s.pause(MARCH)],
-    ['PAUSED', 'planCancellation', (s: Subscription) => s.planCancellation()],
-    ['ENDED', 'resume', (s: Subscription) => s.resume({ cardWorking: true })],
-  ] as const)('%s_%s_throwsOperationNotAllowed', (status, operation, act) => {
-    // Arrange
-    const subscription = start();
-    if (status === 'PAUSED') subscription.pause(MARCH);
-    if (status === 'ENDED') subscription.cancel();
+    ['pause', 'paused', 'PAUSED', (s: Subscription) => s.pause(MARCH)],
+    [
+      'planCancellation',
+      'paused',
+      'PAUSED',
+      (s: Subscription) => s.planCancellation(),
+    ],
+    [
+      'resume',
+      'ended',
+      'ENDED',
+      (s: Subscription) => s.resume({ cardWorking: true }),
+    ],
+  ] as const)(
+    '%s_%s_throwsOperationNotAllowed',
+    (operation, _state, status, act) => {
+      // Arrange
+      const subscription = start();
+      if (status === 'PAUSED') subscription.pause(MARCH);
+      if (status === 'ENDED') subscription.cancel();
 
-    // Act & Assert
-    expect(() => act(subscription)).toThrow(
-      expect.objectContaining({
-        code: 'operation_not_allowed_in_state',
-        operation,
-        status,
-      }),
-    );
+      // Act & Assert
+      expect(() => act(subscription)).toThrow(
+        expect.objectContaining({
+          code: 'operation_not_allowed_in_state',
+          operation,
+          status,
+        }),
+      );
+    },
+  );
+
+  it('cancelPlannedChange_noPlan_recordsNoEvent', () => {
+    // Arrange
+    const subscription = inRealization();
+
+    // Act
+    subscription.cancelPlannedChange();
+
+    // Assert
+    expect(subscription.pullEvents()).toEqual([]);
   });
 
   it('pause_ended_throwsOperationNotAllowed', () => {

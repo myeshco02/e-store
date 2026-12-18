@@ -25,7 +25,7 @@ Usługa [`subscriptions`](../../services/subscriptions/) dla kontekstu rdzeniowe
 | Usunięte pliki szablonowe | brak plików przykładowych |
 | `DomainException` i wyjątki | [`domain-exception.ts`](../../services/subscriptions/src/domain/exceptions/domain-exception.ts) (`code`) i [`subscription-exceptions.ts`](../../services/subscriptions/src/domain/exceptions/subscription-exceptions.ts): 4 wyjątki niezmienników (INV-01–04, np. `BoxCountLimitExceededException` z `requested` i `limit`) i 4 wyjątki walidacji obiektów wartości |
 | Obiekty domenowe | agregat [`Subscription`](../../services/subscriptions/src/domain/subscription.ts) (cała [maszyna stanów](../architecture/stateDiagram-subscription.md)), obiekty wartości [`BoxCount`](../../services/subscriptions/src/domain/box-count.ts), [`SubscriptionCycle`](../../services/subscriptions/src/domain/subscription-cycle.ts), [`ShippingAddress` i `ShippingRoundNumber`](../../services/subscriptions/src/domain/shipping.ts) |
-| Testy domeny: ścieżki pozytywne, niezmienniki, test parametryzowany | [`subscription.spec.ts`](../../services/subscriptions/src/domain/subscription.spec.ts) pokrywa scenariusze GWT-01–04 i niezmienniki INV-01–04; `it.each` (odpowiednik `[Theory]`) w testach obiektów wartości i zakazanych operacji w stanie W realizacji |
+| Testy domeny: ścieżki pozytywne, niezmienniki, test parametryzowany | [`subscription.spec.ts`](../../services/subscriptions/src/domain/subscription.spec.ts) pokrywa scenariusze GWT-01–04 i niezmienniki INV-01–04; `it.each` (odpowiednik `[Theory]`) w testach obiektów wartości i zakazanych operacji w stanach z diagramu stanów |
 | Enkapsulacja | stan w polach `#`, tylko gettery, zmiana stanu wyłącznie metodami domenowymi; odtworzenie z bazy przez `Subscription.restore` |
 | Kontrakty `Application` | port [`SubscriptionRepository`](../../services/subscriptions/src/application/ports.ts), model odczytu `SubscriptionView` („Moja subskrypcja”), [`SubscriptionService`](../../services/subscriptions/src/application/subscription.service.ts): komendy `start`, `changeBoxCount`, `pause` i odczyt `get` |
 | Testy klas aplikacji | [`subscription.service.spec.ts`](../../services/subscriptions/src/application/subscription.service.spec.ts): 7 testów na fałszywym repozytorium, które trzyma migawki (zmiana bez `save()` jest niewidoczna) |
@@ -48,7 +48,7 @@ W commitach Red testy nie przechodzą, bo implementacji jeszcze nie ma; commity 
 | 1. Min. 3 usługi z tablicy, nazwy ze słownika | spełnione | `subscriptions`, `payments`, `inventory`; nazwy z [słownika](../architecture/event-storming.md#słownik-języka-wszechobecnego) (`Subscription`, `BoxCount`, `SubscriptionCycle`, `ShippingRoundNumber`, `startRealization` dla „Rozpocznij realizację”) |
 | 2. Izolacja warstw i usług | spełnione (odpowiednikiem) | reguły oxlint dla `domain` i `application` oraz `rootDir` w buildzie zamiast referencji projektów `.csproj` |
 | 3. Enkapsulacja i `DomainException` z min. 3 wyjątkami, bez kodów HTTP w domenie | spełnione | 8 wyjątków; kody HTTP tylko w `presentation/error.filter.ts` |
-| 4. Min. 6 testów domeny, w tym sprawdzanie wyjątku i test parametryzowany | spełnione | 52 testy domeny, w tym `toThrow` z `code` i polami wyjątku oraz `it.each` |
+| 4. Min. 6 testów domeny, w tym sprawdzanie wyjątku i test parametryzowany | spełnione | 53 testy domeny, w tym `toThrow` z `code` i polami wyjątku oraz `it.each` |
 | 5. Min. 4 testy usługi aplikacji ze współpracą z repozytorium | spełnione | 7 testów na fałszywym repozytorium |
 | 6. Testy bez błędów; API 200/201 i reguły biznesowe jako 4xx | spełnione | `pnpm test`: 0 błędów; żądania w sekcji [Weryfikacja](#4-weryfikacja) |
 
@@ -71,7 +71,7 @@ W commitach Red testy nie przechodzą, bo implementacji jeszcze nie ma; commity 
 pnpm build && pnpm test && pnpm lint
 ```
 
-Wynik: `subscriptions` 59 testów (52 domeny, 7 aplikacji), `payments` 50, 0 błędów; lint bez uwag.
+Wynik: `subscriptions` 60 testów (53 domeny, 7 aplikacji), `payments` 50, 0 błędów; lint bez uwag.
 
 API (`pnpm --filter @e-store/subscriptions start` albo `docker compose up subscriptions`, port 3001, Swagger: `/api/docs`):
 
