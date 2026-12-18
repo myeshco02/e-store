@@ -19,8 +19,9 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      # Tests first: they must not depend on build output (e.g. a generated Prisma client).
       - run: pnpm test
+      - run: pnpm build
       - run: pnpm lint
 
   integration:

@@ -8,10 +8,10 @@
   "scripts": {
     "build": "prisma generate && nest build",
     "start": "nest start",
-    "start:dev": "nest start --watch",
+    "start:dev": "prisma generate && nest start --watch",
     "start:prod": "node dist/main",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "prisma generate && vitest run",
+    "test:watch": "prisma generate && vitest",
     "test:integration": "prisma generate && vitest run --config vitest.integration.config.ts",
     "db:migrate": "prisma migrate deploy"
   },

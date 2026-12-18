@@ -5,7 +5,10 @@ import type {
 import { BoxCount, BoxCountLimit } from '../domain/box-count.js';
 import { CustomerId, type SubscriptionId } from '../domain/ids.js';
 import { ShippingAddress, ShippingRoundNumber } from '../domain/shipping.js';
-import { Subscription } from '../domain/subscription.js';
+import {
+  Subscription,
+  type SubscriptionSnapshot,
+} from '../domain/subscription.js';
 import { SubscriptionCycle } from '../domain/subscription-cycle.js';
 
 export type SubscriptionStore = {
@@ -32,6 +35,47 @@ const start = (id: SubscriptionId, customerId = ANNA, boxCount = 2) =>
     }),
   });
 
+/** Every state and optional field the mapper must keep. */
+const states: [string, Partial<SubscriptionSnapshot>][] = [
+  ['active', {}],
+  [
+    'paused after payment failure',
+    {
+      status: 'PAUSED',
+      pauseReason: 'PAYMENT_FAILURE',
+      resumeDeadline: { year: 2027, month: 4 },
+      lastShippedCycle: { year: 2026, month: 12 },
+    },
+  ],
+  [
+    'in progress with planned box count',
+    {
+      boxType: 'FILTER',
+      status: 'IN_PROGRESS',
+      realizationCycle: { year: 2027, month: 1 },
+      lastShippedCycle: { year: 2026, month: 12 },
+      plannedChange: { kind: 'BOX_COUNT', boxCount: 5 },
+    },
+  ],
+  [
+    'in progress with planned pause',
+    {
+      status: 'IN_PROGRESS',
+      realizationCycle: { year: 2027, month: 1 },
+      plannedChange: { kind: 'PAUSE' },
+    },
+  ],
+  [
+    'in progress with planned cancellation',
+    {
+      status: 'IN_PROGRESS',
+      realizationCycle: { year: 2027, month: 1 },
+      plannedChange: { kind: 'CANCELLATION' },
+    },
+  ],
+  ['ended', { status: 'ENDED', lastShippedCycle: { year: 2026, month: 12 } }],
+];
+
 /**
  * Behaviour every adapter of the Subskrypcje ports must share. Runs against
  * the in-memory adapter in unit tests and against PostgreSQL in integration tests.
@@ -54,14 +98,14 @@ export function describeSubscriptionStore(
       expect(found).toBeNull();
     });
 
-    it('findById_savedSubscription_returnsSameState', async () => {
-      const subscription = start(await store.repository.nextId());
-      subscription.pause(SubscriptionCycle.of(2027, 3));
+    it.each(states)('findById_saved_%s_returnsSameState', async (_, state) => {
+      const id = await store.repository.nextId();
+      const snapshot = { ...start(id).toSnapshot(), ...state };
+      await store.repository.save(Subscription.restore(snapshot));
 
-      await store.repository.save(subscription);
-      const found = await store.repository.findById(subscription.id);
+      const found = await store.repository.findById(id);
 
-      expect(found?.toSnapshot()).toEqual(subscription.toSnapshot());
+      expect(found?.toSnapshot()).toEqual(snapshot);
     });
 
     it('save_existingSubscription_overwritesState', async () => {
@@ -83,10 +127,15 @@ export function describeSubscriptionStore(
       expect(second).not.toBe(first);
     });
 
-    it('listByCustomer_twoCustomers_returnsOnlyGivenCustomersViews', async () => {
-      const annas = start(await store.repository.nextId(), ANNA, 3);
-      annas.pause(SubscriptionCycle.of(2027, 3));
-      await store.repository.save(annas);
+    it('listByCustomer_twoCustomers_returnsOnlyGivenCustomersViewsById', async () => {
+      const [firstId, secondId] = [
+        await store.repository.nextId(),
+        await store.repository.nextId(),
+      ].sort();
+      const paused = start(secondId!, ANNA, 3);
+      paused.pause(SubscriptionCycle.of(2027, 3));
+      await store.repository.save(paused);
+      await store.repository.save(start(firstId!, ANNA));
       await store.repository.save(
         start(await store.repository.nextId(), PIOTR),
       );
@@ -95,7 +144,16 @@ export function describeSubscriptionStore(
 
       expect(views).toEqual([
         {
-          id: annas.id,
+          id: firstId,
+          boxType: 'ESPRESSO',
+          boxCount: 2,
+          shippingRound: 2,
+          status: 'ACTIVE',
+          plannedChange: null,
+          resumeDeadline: null,
+        },
+        {
+          id: secondId,
           boxType: 'ESPRESSO',
           boxCount: 3,
           shippingRound: 2,
@@ -104,6 +162,24 @@ export function describeSubscriptionStore(
           resumeDeadline: '2027-06',
         },
       ]);
+    });
+
+    it('listByCustomer_plannedChange_returnsItsKind', async () => {
+      const id = await store.repository.nextId();
+      const snapshot = {
+        ...start(id).toSnapshot(),
+        status: 'IN_PROGRESS' as const,
+        realizationCycle: { year: 2027, month: 1 },
+        plannedChange: { kind: 'PAUSE' as const },
+      };
+      await store.repository.save(Subscription.restore(snapshot));
+
+      const [view] = await store.queries.listByCustomer(ANNA);
+
+      expect(view).toMatchObject({
+        status: 'IN_PROGRESS',
+        plannedChange: 'PAUSE',
+      });
     });
   });
 }
