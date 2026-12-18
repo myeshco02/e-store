@@ -64,6 +64,14 @@ export class SubscriptionService {
     return toView(subscription);
   }
 
+  /** Zrezygnuj z subskrypcji (only while active or paused). */
+  async cancel(id: string): Promise<SubscriptionView> {
+    const subscription = await this.load(id);
+    subscription.cancel();
+    await this.subscriptions.save(subscription);
+    return toView(subscription);
+  }
+
   async get(id: string): Promise<SubscriptionView> {
     return toView(await this.load(id));
   }
