@@ -236,6 +236,7 @@ Nazwy w kodzie to propozycje; obowiązują od chwili, gdy pojawią się w modelu
 | Kawa | Produkt w sprzedaży, sprzedawany w paczkach kawy | Coffee | Partia |
 | Opakowanie | Pusta torebka; też typ opakowania: 250 g, 500 g, 1 kg (100 g tylko w ofercie limited) | Packaging | Paczka kawy |
 | Paczka kawy | Torebka wypełniona kawą: to sprzedajemy i liczymy w magazynie. Potocznie też „torebka kawy” | Bag | Opakowanie, przesyłka |
+| Liczba paczek kawy | Ile paczek kawy jest w partii, w rezerwacji albo w wydaniu | BagCount | Liczba pakietów |
 | Partia | Kawa z jednego wypału: data wypału i liczba paczek kawy | Batch | Kawa |
 | Półka | Kategoria oferty: Klasyczna, Odkrywcza, Rarytas | Shelf | Miejsce składowania w magazynie |
 | Zestaw | Produkt z kilku kaw, np. kawy z Etiopii na święta | Bundle | Pakiet |
@@ -245,11 +246,13 @@ Nazwy w kodzie to propozycje; obowiązują od chwili, gdy pojawią się w modelu
 | Rezerwacja w koszyku | Kawa odłożona dla klienta na czas ustawiony przez firmę (domyślnie 15 minut), przedłużana na czas płatności | CartReservation | Rezerwacja na pakiet |
 | Rezerwacja na pakiet | Kawy odłożone do opłaconego pakietu subskrypcji, do kompletacji | BoxReservation | Rezerwacja w koszyku |
 | Sposób dostawy | Wybrany przez klienta sposób doręczenia przesyłki, z ceną | DeliveryMethod |  |
+| Adres dostawy | Odbiorca, ulica, kod pocztowy i miasto; każda subskrypcja ma własny | ShippingAddress |  |
 | Darmowa dostawa | Dostawa bez opłaty od 150 zł po rabacie w koszyku | FreeDelivery | Rabat |
 | Rabat w koszyku | Obniżka liczona w koszyku; od kwoty po nim zależy darmowa dostawa | CartDiscount | Ogólny kod rabatowy |
 | Ogólny kod rabatowy | Kod wpisany tuż przed płatnością, dotyczy złożonego zamówienia; nie łączy się z rabatem w koszyku | DiscountCode | Rabat w koszyku |
 | Zamówienie | Zakup do opłacenia i wysłania; powstaje z koszyka albo z subskrypcji | Order | Koszyk, subskrypcja |
 | Płatność | Opłata jednego zamówienia, z limitem czasu | Payment | Podpięta karta |
+| Kwota | Cena albo suma do zapłaty, liczona w groszach | Money |  |
 | Zwrot wpłaty | Oddanie pieniędzy za wpłatę, która dotarła po upływie czasu na płatność | PaymentRefund | Zwrot towaru (poza zakresem) |
 | Podpięta karta | Zgoda klienta na comiesięczne obciążanie karty przez operatora płatności | CardMandate | Płatność |
 | Subskrypcja | Umowa na comiesięczne pakiety jednego rodzaju, opłacane podpiętą kartą klienta; klient może mieć kilka, każdą z własnym adresem i turą | Subscription | Zamówienie |

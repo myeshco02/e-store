@@ -21,11 +21,12 @@ Każdy jest niemutowalny: pola tylko do odczytu, fabryka odrzuca złe dane, a op
 Typy brandowane jak w [`ids.ts`](../../services/catalog/src/domain/ids.ts); nowe identyfikatory na `string` (UUID). Kompilator nie pozwoli podać `CustomerId` tam, gdzie oczekiwany jest `SubscriptionId`.
 
 - Subskrypcje: `SubscriptionId`, `ShippingRoundId`
-- Sprzedaż: `CoffeeId`, `OrderId`
+- Sprzedaż: `CoffeeId` (Kawa; w obecnym kodzie katalogu `ProductId`), `CartId`, `OrderId`
 - Płatności: `CardMandateId`, `PaymentId`
 - Magazyn: `StockItemId`, `BatchId` (tylko wewnątrz Stanu kawy)
 - Wysyłka: `ShipmentId`
-- Konto klienta: `CustomerId`; pozostałe konteksty trzymają go tylko jako odwołanie
+- Dokumenty sprzedaży: `SalesDocumentId`
+- Klient: `CustomerId`; konto klienta jest poza zakresem tablicy, a konteksty trzymają ten identyfikator tylko jako odwołanie
 
 ## Niezmienniki biznesowe
 
