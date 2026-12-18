@@ -33,6 +33,7 @@ Commity Red mają testy przed kodem (moduł jeszcze nie istnieje albo brakuje me
 | Mapper migawki agregatu na wiersz bazy | `3c6cb05` | `a122e6d` |
 | Lista, rezygnacja, test kontraktowy adapterów (w pamięci i PostgreSQL) | `740f369` | `dcd556c` |
 | Przełączanie adaptera i idempotentne dane startowe | `399781c` | `74329b9` |
+| Kontrakt dla wszystkich stanów agregatu i stała kolejność listy (po przeglądzie) | `56a9e82` | `1ef5601` |
 
 ### Kryteria odbioru (DoD)
 
