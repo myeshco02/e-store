@@ -1,5 +1,8 @@
 import { BoxCountLimit } from '../domain/box-count.js';
-import { BoxCountLimitExceededException } from '../domain/exceptions/subscription-exceptions.js';
+import {
+  BoxCountLimitExceededException,
+  OperationNotAllowedInStateException,
+} from '../domain/exceptions/subscription-exceptions.js';
 import { SubscriptionId } from '../domain/ids.js';
 import {
   Subscription,
@@ -138,6 +141,34 @@ describe('SubscriptionService', () => {
 
     // Assert
     expect(view.resumeDeadline).toBe('2027-07');
+  });
+
+  it('cancel_activeSubscription_savesEndedSubscription', async () => {
+    // Arrange
+    const { repository, service } = setup();
+    const { id } = await service.start(command);
+
+    // Act
+    const view = await service.cancel(id);
+
+    // Assert
+    expect(view.status).toBe('ENDED');
+    expect(repository.stored.get(id)?.status).toBe('ENDED');
+  });
+
+  it('cancel_endedSubscription_throwsAndSavesNothing', async () => {
+    // Arrange
+    const { repository, service } = setup();
+    const { id } = await service.start(command);
+    await service.cancel(id);
+    const savesBefore = repository.saves;
+
+    // Act
+    const act = service.cancel(id);
+
+    // Assert
+    await expect(act).rejects.toThrow(OperationNotAllowedInStateException);
+    expect(repository.saves).toBe(savesBefore);
   });
 
   it('get_unknownSubscription_throwsNotFound', async () => {

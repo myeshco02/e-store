@@ -1,16 +1,53 @@
 services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      # Local development only; each service keeps its own schema.
+      POSTGRES_USER: estore
+      POSTGRES_PASSWORD: estore
+      POSTGRES_DB: estore
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U estore -d estore"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
   catalog:
     build:
       context: .
       dockerfile: services/catalog/Dockerfile
     ports:
       - "3000:3000"
+  # One-off: applies Prisma migrations before the service starts.
+  subscriptions-migrate:
+    build:
+      context: .
+      dockerfile: services/subscriptions/Dockerfile
+      target: build
+    working_dir: /repo/services/subscriptions
+    command: ["pnpm", "exec", "prisma", "migrate", "deploy"]
+    environment:
+      CHECKPOINT_DISABLE: "1"
+      DATABASE_URL: postgresql://estore:estore@db:5432/estore
+    depends_on:
+      db:
+        condition: service_healthy
   subscriptions:
     build:
       context: .
       dockerfile: services/subscriptions/Dockerfile
+    environment:
+      NODE_ENV: development
+      PERSISTENCE: postgres
+      DATABASE_URL: postgresql://estore:estore@db:5432/estore
     ports:
       - "3001:3001"
+    depends_on:
+      subscriptions-migrate:
+        condition: service_completed_successfully
   payments:
     build:
       context: .
@@ -23,3 +60,6 @@ services:
       dockerfile: services/inventory/Dockerfile
     ports:
       - "3003:3003"
+
+volumes:
+  db-data:

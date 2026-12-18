@@ -10,7 +10,8 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "lint": "oxlint services",
-    "format": "prettier --write \"services/**/*.ts\""
+    "format": "prettier --write \"services/**/*.ts\"",
+    "test:integration": "pnpm -r --if-present test:integration"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",

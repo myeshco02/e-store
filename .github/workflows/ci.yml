@@ -19,9 +19,23 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      # Tests first: they must not depend on build output (e.g. a generated Prisma client).
       - run: pnpm test
+      - run: pnpm build
       - run: pnpm lint
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # PostgreSQL in Docker through Testcontainers.
+      - run: pnpm -r --if-present test:integration
 
   docs-links:
     runs-on: ubuntu-latest

@@ -1,0 +1,51 @@
+# Subskrypcje: HTTP scenario on seed data (NODE_ENV=development).
+# Run: docker compose up subscriptions   (PostgreSQL)  or  pnpm start with .env (see .env.example).
+@base = http://localhost:3001/api/subscriptions
+@customer = 00000000-0000-4000-8000-0000000000c1
+@ready = 00000000-0000-4000-8000-000000000001
+@atLimit = 00000000-0000-4000-8000-000000000002
+
+### Seed data right after start → 200
+GET {{base}}?customerId={{customer}}
+
+### One seeded subscription → 200
+GET {{base}}/{{ready}}
+
+### Załóż subskrypcję → 201 + Location
+# @name started
+POST {{base}}
+Content-Type: application/json
+
+{
+  "customerId": "{{customer}}",
+  "boxType": "FILTER",
+  "boxCount": 1,
+  "shippingRound": 3,
+  "address": {
+    "recipient": "Jan Nowak",
+    "street": "Prosta 5",
+    "postalCode": "30-001",
+    "city": "Kraków"
+  }
+}
+
+### Zmień liczbę pakietów → 200
+POST {{base}}/{{started.response.body.id}}/box-count
+Content-Type: application/json
+
+{ "boxCount": 3 }
+
+### Zrezygnuj z subskrypcji → 200, status ENDED
+POST {{base}}/{{started.response.body.id}}/cancel
+
+### Zrezygnuj again → 422 operation_not_allowed_in_state
+POST {{base}}/{{started.response.body.id}}/cancel
+
+### One box over the limit (seeded at 10) → 422 box_count_limit_exceeded
+POST {{base}}/{{atLimit}}/box-count
+Content-Type: application/json
+
+{ "boxCount": 11 }
+
+### Invalid request → 400
+GET {{base}}?customerId=not-a-uuid

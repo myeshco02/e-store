@@ -7,13 +7,17 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   Res,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { SubscriptionQueries } from '../application/ports.js';
 import { SubscriptionService } from '../application/subscription.service.js';
+import { CustomerId } from '../domain/ids.js';
 import {
   ChangeBoxCountRequest,
+  ListSubscriptionsQuery,
   StartSubscriptionRequest,
   SubscriptionResponse,
 } from './dto/subscription-requests.dto.js';
@@ -24,6 +28,8 @@ export class SubscriptionsController {
   constructor(
     @Inject(SubscriptionService)
     private readonly subscriptions: SubscriptionService,
+    @Inject(SubscriptionQueries)
+    private readonly queries: SubscriptionQueries,
   ) {}
 
   /** Załóż subskrypcję. */
@@ -35,6 +41,14 @@ export class SubscriptionsController {
     const view = await this.subscriptions.start(body);
     response.location(`/api/subscriptions/${view.id}`);
     return view;
+  }
+
+  /** Subscriptions of one customer (read side, no aggregates). */
+  @Get()
+  list(
+    @Query() query: ListSubscriptionsQuery,
+  ): Promise<SubscriptionResponse[]> {
+    return this.queries.listByCustomer(CustomerId(query.customerId));
   }
 
   /** Moja subskrypcja. */
@@ -58,5 +72,14 @@ export class SubscriptionsController {
   @HttpCode(200)
   pause(@Param('id', ParseUUIDPipe) id: string): Promise<SubscriptionResponse> {
     return this.subscriptions.pause(id);
+  }
+
+  /** Zrezygnuj z subskrypcji (only while active or paused). */
+  @Post(':id/cancel')
+  @HttpCode(200)
+  cancel(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<SubscriptionResponse> {
+    return this.subscriptions.cancel(id);
   }
 }

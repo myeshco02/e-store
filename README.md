@@ -24,7 +24,7 @@ Wymagany Docker z Docker Compose.
 docker compose up --build
 ```
 
-Usługi wystawiają porty z tabeli [Usługi](#usługi). Testy w tym wariancie nie są uruchamiane; do testów potrzebny jest wariant B.
+Usługi wystawiają porty z tabeli [Usługi](#usługi). Compose uruchamia też PostgreSQL (port 5432) i przed startem `subscriptions` nakłada migracje; `subscriptions` startuje z danymi startowymi (scenariusz żądań: [`requests.http`](services/subscriptions/requests.http)). Testy w tym wariancie nie są uruchamiane; do testów potrzebny jest wariant B.
 
 ### Wariant B: lokalnie (Node + pnpm)
 
@@ -43,6 +43,15 @@ pnpm test
 pnpm --filter @e-store/catalog start:dev
 ```
 
+Bez dodatkowej konfiguracji `subscriptions` trzyma dane w pamięci. Z bazą PostgreSQL i danymi startowymi:
+
+```bash
+docker compose up -d db
+cp services/subscriptions/.env.example services/subscriptions/.env
+pnpm --filter @e-store/subscriptions db:migrate
+pnpm --filter @e-store/subscriptions start:dev
+```
+
 Autor używa [mise](https://mise.jdx.dev/) (`.mise.toml`), ale nie jest on wymagany.
 
 ### Komendy
@@ -50,7 +59,8 @@ Autor używa [mise](https://mise.jdx.dev/) (`.mise.toml`), ale nie jest on wymag
 | Komenda | Działanie |
 | --- | --- |
 | `pnpm build` | kompilacja wszystkich usług |
-| `pnpm test` | testy jednostkowe |
+| `pnpm test` | testy jednostkowe (bez bazy danych) |
+| `pnpm test:integration` | testy z PostgreSQL w Testcontainers (wymaga Dockera) |
 | `pnpm lint` | lint (oxlint) |
 | `pnpm --filter @e-store/<usługa> <skrypt>` | skrypt w jednej usłudze |
 
