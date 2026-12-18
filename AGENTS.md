@@ -38,7 +38,8 @@ Celem jest dobrze zaprojektowany i dobrze napisany system: poprawna architektura
 Środowisko: Node i pnpm z `.mise.toml` (`mise install`). Komendy z korzenia repozytorium:
 
 - `pnpm build` – kompilacja wszystkich usług
-- `pnpm test` – testy jednostkowe wszystkich usług
+- `pnpm test` – testy jednostkowe wszystkich usług (bez bazy danych)
+- `pnpm test:integration` – testy z bazą danych w Testcontainers (wymaga Dockera; osobne zadanie w CI)
 - `pnpm lint` – oxlint
 - linki w dokumentacji: zadanie `docs-links` w CI, komenda lokalna w [`docs/AGENTS.md`](docs/AGENTS.md)
 

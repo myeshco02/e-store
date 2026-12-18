@@ -23,13 +23,21 @@ Każdy bounded context to osobna aplikacja Nest w `services/<context>/` ([ADR-00
 
 ## 3. Persystencja
 
-Prisma z osobnym modelem persystencji ([ADR-002](../docs/adr/ADR-002-prisma-z-osobnym-modelem-persystencji.md)): typy z klienta Prismy nie wychodzą poza `infrastructure`; repozytorium mapuje wiersze na agregaty i z powrotem.
+Prisma z osobnym modelem persystencji ([ADR-002](../docs/adr/ADR-002-prisma-z-osobnym-modelem-persystencji.md)): typy z klienta Prismy nie wychodzą poza `infrastructure`; repozytorium mapuje wiersze na agregaty i z powrotem. Wzorzec: usługa `subscriptions`.
+
+- Schemat i migracje w `services/<context>/prisma/`, jeden schemat PostgreSQL na kontekst. Zmiana schematu = nowa migracja z `pnpm exec prisma migrate dev --name <opis>` w katalogu usługi, commitowana razem z kodem; klient Prismy (`src/infrastructure/prisma/generated/`) generuje `pnpm build` i nie trafia do Gita.
+- Mapper (`infrastructure/prisma/*.mapper.ts`) przekłada migawkę agregatu (`toSnapshot()` / `restore()`) na wiersz i z powrotem; domena nie zmienia się pod bazę. Identyfikatory nadaje aplikacja (`nextId()`), nie baza.
+- Porty: repozytorium (zapis, cały agregat) i osobny port odczytu, który zwraca widoki prosto z zapytania, bez odtwarzania agregatów.
+- Każdy port ma adapter Prismy i adapter w pamięci; wybiera je zmienna `PERSISTENCE` (`in-memory` domyślnie albo `postgres` z `DATABASE_URL`) w module usługi. Oba przechodzą wspólny test kontraktowy (`*.contract.ts`).
+- `presentation` używa portów z `application`, nigdy adapterów; pilnuje tego `no-restricted-imports` w [`.oxlintrc.json`](../.oxlintrc.json) (`pnpm lint`).
+- Dane startowe: provider w `infrastructure/seed/`, rejestrowany tylko przy `NODE_ENV=development`; zapisuje przez port i metody domenowe i dodaje tylko brakujące rekordy (stałe identyfikatory).
 
 ## 4. Testy
 
 - Vitest; testy w plikach `*.spec.ts` obok testowanego kodu, wyłączone z builda (`tsconfig.build.json`).
 - Struktura Arrange–Act–Assert; nazwy `metoda_scenariusz_oczekiwanyRezultat` (np. `validateCard_numberWithDashes_returnsTrue`).
 - Testy domeny na prawdziwych obiektach, bez mocków; zakaz testów tautologicznych (sprawdzających skonfigurowany mock).
+- Testy z bazą danych: `*.integration.spec.ts`, PostgreSQL w Testcontainers, uruchamiane przez `pnpm test:integration` (wymaga Dockera; osobne zadanie w CI). `pnpm test` nigdy nie potrzebuje bazy.
 
 ## 5. Konwencje kodu
 
