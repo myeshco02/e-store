@@ -10,19 +10,16 @@ describe('BoxCount', () => {
     expect(count.value).toBe(2);
   });
 
-  it.each([0, -1, 1.5, Number.NaN])(
-    'of_%s_throwsInvalidBoxCount',
-    (value) => {
-      // Act
-      const act = () => BoxCount.of(value);
+  it.each([0, -1, 1.5, Number.NaN])('of_%s_throwsInvalidBoxCount', (value) => {
+    // Act
+    const act = () => BoxCount.of(value);
 
-      // Assert
-      expect(act).toThrow(InvalidBoxCountException);
-      expect(act).toThrow(
-        expect.objectContaining({ code: 'invalid_box_count', value }),
-      );
-    },
-  );
+    // Assert
+    expect(act).toThrow(InvalidBoxCountException);
+    expect(act).toThrow(
+      expect.objectContaining({ code: 'invalid_box_count', value }),
+    );
+  });
 
   it('add_twoCounts_returnsNewSumAndKeepsOperands', () => {
     // Arrange
