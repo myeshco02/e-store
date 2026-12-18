@@ -18,7 +18,7 @@ Wynikiem laba AA jest artefakt w `docs/architecture/` (miejsca według [`docs/AG
 | Lab | Temat | Artefakt | Stan |
 | --- | --- | --- | --- |
 | 1 | Event Storming: sprzedaż kawy | [event-storming.md](../architecture/event-storming.md) | [`aa-lab-01`](https://github.com/myeshco02/e-store/tree/aa-lab-01) |
-| 2 | Agregaty, niezmienniki i maszyna stanów Subskrypcji | [aggregates-and-invariants.md](../architecture/aggregates-and-invariants.md), [stateDiagram-subscription.md](../architecture/stateDiagram-subscription.md) | – |
+| 2 | Agregaty, niezmienniki i maszyna stanów Subskrypcji | [aggregates-and-invariants.md](../architecture/aggregates-and-invariants.md), [stateDiagram-subscription.md](../architecture/stateDiagram-subscription.md) | [`aa-lab-02`](https://github.com/myeshco02/e-store/tree/aa-lab-02) |
 
 Odstępstwa od materiałów:
 
