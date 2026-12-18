@@ -7,7 +7,7 @@ description: Przegląd projektu e-store względem zadania z laboratorium (polece
 
 Raport mapuje wymagania zadania na pliki w repozytorium tak, żeby osoba lub agent sprawdzający mógł każde wymaganie zweryfikować bez zgadywania.
 
-Dotyczy kursu ANC. Lab AA nie ma raportu: jego artefakt w `docs/architecture/` dostaje tylko wiersz w tabeli AA w [`docs/labs/README.md`](../../../docs/labs/README.md) i tag (sekcja „Po scaleniu PR”).
+Dotyczy kursu ANC. Lab AA nie ma raportu: jego artefakty w `docs/architecture/`, `docs/contracts/` i `docs/adr/` dostają tylko wiersz w tabeli AA w [`docs/labs/README.md`](../../../docs/labs/README.md) i tag (sekcja „Po scaleniu PR”).
 
 ## Wejście
 

@@ -1,0 +1,14 @@
+# Lint of the HTTP contracts: `pnpm lint` runs it for every API listed here.
+telemetry: off
+
+extends:
+  - recommended-strict
+
+apis:
+  payments@v1:
+    root: docs/contracts/openapi-payments.yaml
+
+rules:
+  info-license: off
+  # localhost is the documented address of a local run.
+  no-server-example.com: off

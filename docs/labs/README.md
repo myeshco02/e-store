@@ -15,13 +15,14 @@ Każdy raport pokazuje, jak wymagania zadania zostały spełnione w NestJS + Typ
 
 ## Architektura Aplikacji
 
-Wynikiem laba AA jest artefakt w `docs/architecture/` (miejsca według [`docs/AGENTS.md`](../AGENTS.md)), więc osobnego raportu nie ma: wiersz tabeli prowadzi do artefaktu. Odstępstwa od materiałów trafiają pod tabelę (dokumenty w `docs/architecture/` nie odwołują się do labów), a decyzje architektoniczne do ADR. Wiersze dochodzą przy oddaniu laba.
+Wynikiem laba AA są dokumenty w `docs/architecture/`, `docs/contracts/` i `docs/adr/` (miejsca według [`docs/AGENTS.md`](../AGENTS.md)), więc osobnego raportu nie ma: wiersz tabeli prowadzi do nich. Odstępstwa od materiałów trafiają pod tabelę (dokumenty w `docs/architecture/` nie odwołują się do labów), a decyzje architektoniczne do ADR. Wiersze dochodzą przy oddaniu laba.
 
 | Lab | Temat | Artefakt | Stan |
 | --- | --- | --- | --- |
 | 1 | Event Storming: sprzedaż kawy | [event-storming.md](../architecture/event-storming.md) | [`aa-lab-01`](https://github.com/myeshco02/e-store/tree/aa-lab-01) |
 | 2 | Agregaty, niezmienniki i maszyna stanów Subskrypcji | [aggregates-and-invariants.md](../architecture/aggregates-and-invariants.md), [stateDiagram-subscription.md](../architecture/stateDiagram-subscription.md) | [`aa-lab-02`](https://github.com/myeshco02/e-store/tree/aa-lab-02) |
 | 3 | Poddomeny, mapa kontekstów i Anti-Corruption Layer | [context-map.md](../architecture/context-map.md), [ADR-005](../adr/ADR-005-mikroarchitektura-wedlug-typu-poddomeny.md) | [`aa-lab-03`](https://github.com/myeshco02/e-store/tree/aa-lab-03) |
+| 4 | Funkcje przystosowania, kontrakt OpenAPI i wersjonowanie | [fitness-functions.md](../architecture/fitness-functions.md), [openapi-payments.yaml](../contracts/openapi-payments.yaml), [ADR-006](../adr/ADR-006-wersjonowanie-api.md) | w trakcie |
 
 Odstępstwa od materiałów:
 
@@ -32,6 +33,11 @@ Odstępstwa od materiałów:
 - **Lab 3, Katalog:** mapa obejmuje Katalog spoza tablicy Event Storming (uzasadnienie w [context-map.md](../architecture/context-map.md#konteksty-i-ich-klasyfikacja)).
 - **Lab 3, Anti-Corruption Layer:** sygnatura portu w TypeScript zamiast C#; trzy elementy (port, translator, adapter) zamiast czterech klas z przykładu; odrzucenie karty to wynik `REJECTED`, nie wyjątek ([context-map.md](../architecture/context-map.md#anti-corruption-layer-płatności-i-operator-płatności)).
 - **Lab 3, mikroarchitektura:** wariant według złożoności kontekstu, a nie ten sam szkielet wszędzie; Sprzedaż, Magazyn (Supporting) i Płatności (Generic) mają bogaty model, bo mają niezmienniki lub cykl życia ([ADR-005](../adr/ADR-005-mikroarchitektura-wedlug-typu-poddomeny.md)).
+- **Lab 4, kody błędów:** operacja deklaruje tylko kody, które może zwrócić. Komplet 400, 404, 409, 422 i 503 ma `payOrder`; `getPayment` ma 400 i 404, a `getCardMandate` 400, 404 i 503. Odczyt niczego nie zmienia, więc 409 i 422 byłyby w kontrakcie obietnicą bez pokrycia. Każda operacja ma też 500, spoza listy z polecenia, na błąd, którego nie należy ponawiać.
+- **Lab 4, znaczenie 409 i 422:** we wzorze z materiałów 409 to klucz użyty z inną treścią, a 422 zamówienie już opłacone. U nas 422 to klucz z inną treścią (ponowienie nigdy się nie uda), a 409 konflikt ze stanem po stronie serwera: żądanie w toku albo istniejąca płatność.
+- **Lab 4, `internal sealed` i `public set`:** TypeScript ich nie ma. Zastępują je reguły o imporcie (klasę importuje tylko moduł usługi), o dziedziczeniu i o polach `readonly`. NetArchTest zastępują dependency-cruiser i ts-morph ([ADR-001](../adr/ADR-001-nestjs-typescript-zamiast-dotnet.md)).
+- **Lab 4, kontrakt:** kwota to string dziesiętny, nie liczba ([ADR-004](../adr/ADR-004-kwoty-pieniezne-w-groszach.md)), a `errorCode` ma format `snake_case` bez prefiksu usługi, jak kody `DomainException`.
+- **Lab 4, katalog strażników:** dodatkowa kolumna „Stan” odróżnia reguły działające od zaplanowanych, a `FF-08` pilnuje wyjątków domenowych. Czas i błędy z `FF-07` mierzymy na żądanie, nie w sposób ciągły, bo system nie ma jeszcze telemetrii, a pomiar na współdzielonej maszynie CI jest niestabilny.
 
 ## Budowa raportu (ANC)
 

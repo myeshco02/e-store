@@ -1,0 +1,466 @@
+openapi: 3.1.0
+
+info:
+  title: e-store Payments API
+  version: 1.0.0
+  description: >-
+    Kontrakt HTTP usługi Płatności (`services/payments`) dla innych usług e-store.
+    Na mapie kontekstów Płatności są kontekstem Generic z Open Host Service i
+    Published Language. Sprzedaż opłaca zamówienie z subskrypcji podpiętą kartą
+    (`payOrder`) i sprawdza stan płatności (`getPayment`). Subskrypcje sprawdzają
+    kartę (`getCardMandate`) przy zakładaniu subskrypcji i przed wznowieniem po
+    braku płatności (INV-04). Model
+    operatora płatności nie wychodzi poza Anti-Corruption Layer, więc kontrakt go
+    nie zna. Płatności klienta w sklepie (np. BLIK) są poza tym kontraktem.
+    Zasady zmian: docs/adr/ADR-006-wersjonowanie-api.md.
+
+servers:
+  - url: http://localhost:3002
+    description: Uruchomienie lokalne
+  - url: http://payments:3002
+    description: Sieć wewnętrzna Docker Compose
+
+# Uwierzytelnianie między usługami nie jest jeszcze ustalone.
+security: []
+
+tags:
+  - name: payments
+    description: Płatność, czyli opłata jednego zamówienia
+  - name: card-mandates
+    description: Podpięta karta, czyli zgoda klienta na obciążanie karty
+
+paths:
+  /api/v1/payments:
+    post:
+      tags: [payments]
+      operationId: payOrder
+      summary: Opłać zamówienie podpiętą kartą
+      description: >-
+        Tworzy płatność za zamówienie i obciąża podpiętą kartę klienta. Odrzucenie
+        karty to spodziewany wynik biznesowy: odpowiedź 201 ze statusem `REJECTED`,
+        nie błąd HTTP. Kolejne próby obciążenia (łącznie 3) wykonują same Płatności.
+
+
+        Klucz, treść żądania i płatność (z podpiętą kartą) zapisywane są przed
+        obciążeniem, a z odpowiedzi tylko 201. Ponowienie z tym samym
+        `Idempotency-Key` i tą samą treścią działa więc tak: po 201 zwraca stan z
+        chwili zapisu i nie obciąża karty (bieżący stan daje `getPayment`); po 503,
+        500 albo utraconej odpowiedzi płatność czeka jako `PENDING`, a ponowienie
+        kończy tę samą próbę obciążenia. Po 400, 404 i 422
+        `payment_deadline_passed` płatność nie powstaje i klucz pozostaje wolny.
+
+
+        Po terminie `payBy` nie zaczyna się żadne nowe obciążenie. Ponowienie dla
+        istniejącej płatności zwraca wtedy 201 z bieżącym stanem, np. `EXPIRED`.
+        Wynik niepewnej próby Płatności ustalają u operatora same, także bez
+        ponowienia, a wpłatę po terminie zwracają klientowi.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayOrderRequest'
+            examples:
+              subscriptionOrder:
+                summary: Zamówienie z subskrypcji za 129,99 zł
+                value:
+                  orderId: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+                  customerId: 3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90
+                  amount: '129.99'
+                  payBy: '2027-03-09T22:59:59Z'
+      responses:
+        '201':
+          description: Płatność utworzona; karta obciążona albo odrzucona, a przy ponowieniu po terminie `EXPIRED`
+          headers:
+            Location:
+              required: true
+              description: Adres utworzonej płatności
+              schema:
+                type: string
+                format: uri-reference
+            Idempotent-Replayed:
+              description: Obecny (`true`) tylko w odpowiedzi odtworzonej dla powtórzonego klucza
+              schema:
+                type: boolean
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+              examples:
+                paid:
+                  $ref: '#/components/examples/PaidPayment'
+                rejected:
+                  $ref: '#/components/examples/RejectedPayment'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '404':
+          $ref: '#/components/responses/CardMandateNotFound'
+        '409':
+          description: >-
+            Pierwsze żądanie z tym kluczem jeszcze trwa (ponów później z tym samym
+            kluczem) albo zamówienie ma już płatność (nie ponawiaj)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                requestInProgress:
+                  summary: Pierwsze żądanie z tym kluczem jeszcze trwa
+                  value:
+                    type: about:blank
+                    title: Conflict
+                    status: 409
+                    detail: A request with this Idempotency-Key is still being processed
+                    instance: /api/v1/payments
+                    errorCode: idempotency_request_in_progress
+                orderAlreadyHasPayment:
+                  summary: Zamówienie ma już płatność utworzoną z innym kluczem
+                  value:
+                    type: about:blank
+                    title: Conflict
+                    status: 409
+                    detail: Order 7c9e6679-7425-40de-944b-e07fc1f90ae7 already has a payment
+                    instance: /api/v1/payments
+                    errorCode: order_already_has_payment
+        '422':
+          description: Klucz użyty z inną treścią żądania albo termin minął, zanim powstała płatność
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                payloadMismatch:
+                  summary: Ten sam klucz z inną treścią żądania
+                  value:
+                    type: about:blank
+                    title: Unprocessable Content
+                    status: 422
+                    detail: This Idempotency-Key was used with a different request body
+                    instance: /api/v1/payments
+                    errorCode: idempotency_payload_mismatch
+                paymentDeadlinePassed:
+                  summary: Termin płatności (`payBy`) już minął
+                  value:
+                    type: about:blank
+                    title: Unprocessable Content
+                    status: 422
+                    detail: Payment deadline 2027-03-09T22:59:59Z has passed
+                    instance: /api/v1/payments
+                    errorCode: payment_deadline_passed
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/PaymentProviderUnavailable'
+
+  /api/v1/payments/{paymentId}:
+    get:
+      tags: [payments]
+      operationId: getPayment
+      summary: Pobierz stan płatności
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          description: Identyfikator płatności (`PaymentId`) z odpowiedzi `payOrder`
+          schema:
+            type: string
+            format: uuid
+          examples:
+            payment:
+              value: 9b2d7c14-6e0f-4a53-8f1d-2c5b7e9a0d36
+      responses:
+        '200':
+          description: Bieżący stan płatności
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+              examples:
+                paid:
+                  $ref: '#/components/examples/PaidPayment'
+                rejected:
+                  $ref: '#/components/examples/RejectedPayment'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '404':
+          description: Płatność nie istnieje
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              examples:
+                paymentNotFound:
+                  value:
+                    type: about:blank
+                    title: Not Found
+                    status: 404
+                    detail: Payment 9b2d7c14-6e0f-4a53-8f1d-2c5b7e9a0d36 not found
+                    instance: /api/v1/payments/9b2d7c14-6e0f-4a53-8f1d-2c5b7e9a0d36
+                    errorCode: payment_not_found
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/customers/{customerId}/card-mandate:
+    get:
+      tags: [card-mandates]
+      operationId: getCardMandate
+      summary: Sprawdź podpiętą kartę klienta
+      description: >-
+        Pyta operatora płatności, czy podpięta karta działa. Klient ma najwyżej
+        jedną podpiętą kartę, wspólną dla wszystkich jego subskrypcji.
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          description: Identyfikator klienta (`CustomerId`)
+          schema:
+            type: string
+            format: uuid
+          examples:
+            customer:
+              value: 3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90
+      responses:
+        '200':
+          description: Klient ma podpiętą kartę; `working` mówi, czy da się ją obciążyć
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardMandateResponse'
+              examples:
+                workingCard:
+                  summary: Karta działa
+                  value:
+                    cardMandateId: 1e4f8a92-3c6b-4d75-b0e8-5a9d2f7c6b13
+                    customerId: 3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90
+                    working: true
+                notWorkingCard:
+                  summary: Operator nie pozwala obciążyć karty, np. wygasła
+                  value:
+                    cardMandateId: 1e4f8a92-3c6b-4d75-b0e8-5a9d2f7c6b13
+                    customerId: 3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90
+                    working: false
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '404':
+          $ref: '#/components/responses/CardMandateNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/PaymentProviderUnavailable'
+
+components:
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: >-
+        Klucz jednej operacji biznesowej. Usługa wywołująca tworzy go raz, przed
+        pierwszą próbą, i wysyła ten sam przy każdym ponowieniu.
+      schema:
+        type: string
+        format: uuid
+      examples:
+        key:
+          value: c56a4180-65aa-42ec-a945-5fd21dec0538
+
+  schemas:
+    Amount:
+      type: string
+      description: >-
+        Kwota (`Money`) w złotych jako string dziesiętny, większa od zera,
+        najwyżej 99999999.99
+      pattern: '^(?!0\.00$)(0|[1-9][0-9]{0,7})\.[0-9]{2}$'
+      maxLength: 11
+      examples: ['129.99']
+
+    PayOrderRequest:
+      type: object
+      additionalProperties: false
+      required: [orderId, customerId, amount, payBy]
+      properties:
+        orderId:
+          type: string
+          format: uuid
+          description: Opłacane zamówienie (`OrderId`)
+        customerId:
+          type: string
+          format: uuid
+          description: Klient, którego podpiętą kartę obciążamy (`CustomerId`)
+        amount:
+          $ref: '#/components/schemas/Amount'
+        payBy:
+          type: string
+          format: date-time
+          description: Czas na płatność; po nim płatność wygasa
+
+    PaymentResponse:
+      type: object
+      required: [paymentId, orderId, amount, status, rejectionReason, paidAt, chargeAttempts, nextChargeAt]
+      properties:
+        paymentId:
+          type: string
+          format: uuid
+        orderId:
+          type: string
+          format: uuid
+        amount:
+          $ref: '#/components/schemas/Amount'
+        status:
+          type: string
+          enum: [PENDING, PAID, REJECTED, EXPIRED]
+          description: >-
+            `PENDING`: wynik obciążenia jeszcze nieznany. `PAID`: opłacono zamówienie.
+            `REJECTED`: ostatnie obciążenie odrzucone; z `nextChargeAt` płatność może
+            jeszcze przejść w `PAID`, bez niego odrzucenie jest ostateczne. `EXPIRED`:
+            upłynął czas na płatność.
+        rejectionReason:
+          type: [string, 'null']
+          enum: [CARD_DECLINED, INSUFFICIENT_FUNDS, CARD_EXPIRED, null]
+          description: Przyczyna odrzucenia; `null`, gdy status jest inny niż `REJECTED`
+        paidAt:
+          type: [string, 'null']
+          format: date-time
+          description: Chwila opłacenia; `null`, dopóki płatność nie jest opłacona
+        chargeAttempts:
+          type: integer
+          minimum: 0
+          description: Liczba wykonanych prób obciążenia karty
+        nextChargeAt:
+          type: [string, 'null']
+          format: date-time
+          description: Termin kolejnej próby po odrzuceniu; `null`, gdy kolejnej próby nie będzie
+
+    CardMandateResponse:
+      type: object
+      required: [cardMandateId, customerId, working]
+      properties:
+        cardMandateId:
+          type: string
+          format: uuid
+          description: Identyfikator podpiętej karty (`CardMandateId`), nie numer karty
+        customerId:
+          type: string
+          format: uuid
+        working:
+          type: boolean
+          description: Czy operator pozwala obciążyć kartę
+
+    ProblemDetails:
+      type: object
+      description: Błąd w formacie RFC 9457
+      required: [type, title, status, errorCode]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        errorCode:
+          type: string
+          pattern: '^[a-z][a-z0-9_]*$'
+          description: Stały kod błędu; po nim, a nie po treści `detail`, rozgałęzia się klient
+
+  examples:
+    PaidPayment:
+      summary: Opłacono zamówienie
+      value:
+        paymentId: 9b2d7c14-6e0f-4a53-8f1d-2c5b7e9a0d36
+        orderId: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+        amount: '129.99'
+        status: PAID
+        rejectionReason: null
+        paidAt: '2027-03-07T08:00:02Z'
+        chargeAttempts: 1
+        nextChargeAt: null
+    RejectedPayment:
+      summary: Operator odrzucił kartę
+      value:
+        paymentId: 9b2d7c14-6e0f-4a53-8f1d-2c5b7e9a0d36
+        orderId: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+        amount: '129.99'
+        status: REJECTED
+        rejectionReason: INSUFFICIENT_FUNDS
+        paidAt: null
+        chargeAttempts: 1
+        nextChargeAt: '2027-03-08T08:00:00Z'
+
+  responses:
+    ValidationFailed:
+      description: Błędny format żądania, np. zły UUID, kwota albo brak wymaganego pola lub nagłówka
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          examples:
+            validationFailed:
+              value:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Request does not match the contract
+                errorCode: validation_failed
+    CardMandateNotFound:
+      description: Klient nie ma podpiętej karty
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          examples:
+            cardMandateNotFound:
+              value:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Customer 3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90 has no card mandate
+                errorCode: card_mandate_not_found
+    InternalError:
+      description: >-
+        Błąd po stronie Płatności, np. odpowiedź operatora niezgodna z jego umową.
+        Wymaga interwencji, więc nie ponawiaj automatycznie.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          examples:
+            internalError:
+              value:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected error
+                errorCode: internal_error
+    PaymentProviderUnavailable:
+      description: >-
+        Operator płatności jest chwilowo niedostępny. Ponów żądanie po czasie z
+        `Retry-After`, a `payOrder` z tym samym `Idempotency-Key`.
+      headers:
+        Retry-After:
+          required: true
+          description: Po ilu sekundach ponowić żądanie
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          examples:
+            paymentProviderUnavailable:
+              value:
+                type: about:blank
+                title: Service Unavailable
+                status: 503
+                detail: Payment provider is temporarily unavailable
+                errorCode: payment_provider_unavailable
