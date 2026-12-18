@@ -1,0 +1,61 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "overrides": [
+    {
+      "files": [
+        "services/*/src/domain/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@nestjs/*",
+                  "@prisma/*",
+                  "express",
+                  "class-validator",
+                  "class-transformer",
+                  "rxjs"
+                ],
+                "message": "domain has no framework or infrastructure dependencies (services/AGENTS.md)"
+              },
+              {
+                "group": [
+                  "**/application/**",
+                  "**/infrastructure/**",
+                  "**/presentation/**"
+                ],
+                "message": "domain depends on nothing outside domain (services/AGENTS.md)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "services/*/src/application/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@prisma/*",
+                  "express",
+                  "**/infrastructure/**",
+                  "**/presentation/**"
+                ],
+                "message": "application depends only on domain (services/AGENTS.md)"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

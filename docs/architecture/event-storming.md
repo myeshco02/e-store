@@ -163,7 +163,7 @@ Jeden wiersz to jeden krok, w kolejności z tablicy. Pogrubione zdarzenie jest p
 | Czy można włożyć kawę starszą niż 14 dni? | Tak. 14 dni to cel świeżości, a nie granica; na stronie obiecujemy świeżą kawę bez dat. Granicę wyznacza maksymalny wiek partii ustawiany przez firmę (domyślnie 21 dni). |
 | Espresso i przelew w jednej subskrypcji? | Nie. Rodzaj pakietu jest stały; klient może mieć kilka subskrypcji, także takich samych, każdą z własnym adresem i turą. Więcej kawy w jednej przesyłce daje liczba pakietów. |
 | Karta na subskrypcję czy na klienta? | Jedna podpięta karta klienta dla wszystkich subskrypcji; każda subskrypcja jest obciążana osobno, w swojej turze. |
-| Jak długo można wstrzymać subskrypcję? | Najwyżej 3 cykle; wstrzymuje klient albo system po trzeciej odrzuconej płatności. Bez wznowienia subskrypcja kończy się przy zamknięciu zmian w turze w czwartym cyklu. |
+| Jak długo można wstrzymać subskrypcję? | Najwyżej 3 cykle; wstrzymuje klient albo system po trzeciej odrzuconej płatności. Bez wznowienia kończy się w [terminie wznowienia](#słownik-języka-wszechobecnego). |
 
 ## Granice kontekstów i agregaty
 
@@ -264,11 +264,11 @@ Nazwy w kodzie to propozycje; obowiązują od chwili, gdy pojawią się w modelu
 | Tura wysyłek | Wysyłka pakietów subskrypcji przypisanych do danego tygodnia miesiąca (tury 1–4); zmiany zamyka 3 dni przed datą wysyłki | ShippingRound | Cykl miesięczny |
 | Tura subskrypcji | Tura (1–4) wybrana przy zakładaniu subskrypcji; nie zmienia się | ShippingRoundNumber | Tura wysyłek |
 | Harmonogram tur | Daty wysyłki tur ustalane przez firmę, z dniami roboczymi i świętami | ShippingSchedule |  |
-| Realizacja | Obsługa pakietów jednego cyklu od zamknięcia zmian w turze do nadania przesyłki; stan subskrypcji „W realizacji” | IN_PROGRESS (stan) | Kompletacja |
+| Realizacja | Obsługa pakietów jednego cyklu od zamknięcia zmian w turze do nadania przesyłki; stan subskrypcji „W realizacji” | Realization (stan `IN_PROGRESS`) | Kompletacja |
 | Zaplanowana zmiana | Decyzja klienta podjęta w realizacji (liczba pakietów, wstrzymanie albo rezygnacja), wykonywana po nadaniu przesyłki; najwyżej jedna | PlannedChange |  |
 | Rezygnacja | Decyzja klienta o końcu subskrypcji | cancel (komenda) | Zakończenie (stan, także z braku płatności) |
 | Przyczyna wstrzymania | Klient albo brak płatności | PauseReason |  |
-| Termin wznowienia | Zamknięcie zmian w turze subskrypcji w czwartym cyklu po ostatniej realizacji; bez wznowienia subskrypcja się kończy | ResumeDeadline |  |
+| Termin wznowienia | Zamknięcie zmian w turze subskrypcji w trzecim cyklu po pierwszym pominiętym; bez wznowienia subskrypcja się kończy | ResumeDeadline |  |
 | Standardowy skład pakietu | Skład ustalany w systemie przez pracownika dla całej tury (po uzgodnieniu z roasterem); przy braku kaw pracownik zmienia skład pojedynczych pakietów | StandardBoxContents |  |
 | Cel świeżości | 14 dni od wypału; starsza partia może trafić do pakietu, a system ją oznacza | FreshnessTarget | Maksymalny wiek partii |
 | Maksymalny wiek partii | Granica wieku partii, z której rezerwujemy do pakietu; domyślnie 21 dni, ustawia firma | MaxBatchAge | Cel świeżości |
