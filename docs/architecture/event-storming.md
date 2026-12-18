@@ -47,9 +47,14 @@ flowchart LR
     end
     subgraph S2 ["Subskrypcja"]
         direction LR
-        b0("Podpięto kartę"):::event --> b1("Założono subskrypcję"):::pivotal --> b2("Zamknięto zmiany w turze"):::event --> b3("Rozpoczęto turę wysyłek pakietów"):::event --> b4("Ustalono standardowy skład pakietu"):::event --> b5("Zarezerwowano kawy do pakietu"):::event --> b6("Utworzono zamówienie z subskrypcji"):::event
+        b0("Podpięto kartę"):::event --> b1("Założono subskrypcję"):::pivotal --> b2("Zamknięto zmiany w turze"):::event --> b3("Rozpoczęto realizację"):::event --> b4("Utworzono zamówienie z subskrypcji"):::event
+        b2 --> b5("Ustalono standardowy skład pakietu"):::event --> b6("Zarezerwowano kawy do pakietu"):::event
+        b7("Zakończono realizację"):::event
     end
-    b6 --> a4
+    b4 --> a4
+    a4 --> b6
+    b6 --> a6
+    a8 --> b7
 ```
 
 ## Przebieg krok po kroku
@@ -93,20 +98,24 @@ Jeden wiersz to jeden krok, w kolejności z tablicy. Pogrubione zdarzenie jest p
 
 | Kontekst | Model odczytu | Aktor | Komenda | Agregat | Zdarzenie | Warianty | System zewnętrzny |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Płatności | Wybrany wariant i cena | Klient | Podepnij kartę | Podpięta karta | Podpięto kartę |  | Operator płatności |
-| Subskrypcje | Pakiety i ceny | Klient | Załóż subskrypcję | Subskrypcja | **Założono subskrypcję** |  |  |
-| Subskrypcje | Moja subskrypcja | Klient | Zmień wariant subskrypcji | Subskrypcja |  | Zmieniono wariant subskrypcji |  |
-| Subskrypcje | Moja subskrypcja | Klient | Zakończ subskrypcję | Subskrypcja |  | Zakończono subskrypcję |  |
+| Płatności | Moja karta | Klient | Podepnij kartę | Podpięta karta | Podpięto kartę |  | Operator płatności |
+| Subskrypcje | Rodzaje pakietów, ceny i najbliższe tury | Klient | Załóż subskrypcję | Subskrypcja | **Założono subskrypcję** |  |  |
+| Subskrypcje | Moja subskrypcja | Klient | Zmień liczbę pakietów | Subskrypcja |  | Zmieniono liczbę pakietów |  |
+| Subskrypcje | Moja subskrypcja | Klient | Wstrzymaj subskrypcję | Subskrypcja |  | Wstrzymano subskrypcję |  |
+| Subskrypcje | Moja subskrypcja | Klient | Zrezygnuj z subskrypcji | Subskrypcja |  | Zakończono subskrypcję |  |
 | Subskrypcje |  |  | Zamknij zmiany w turze | Tura wysyłek | Zamknięto zmiany w turze |  |  |
-| Subskrypcje |  |  | Rozpocznij turę wysyłek | Tura wysyłek | Rozpoczęto turę wysyłek pakietów |  |  |
+| Subskrypcje |  |  | Rozpocznij realizację | Subskrypcja | Rozpoczęto realizację |  |  |
+| Subskrypcje | Moja subskrypcja | Klient | Zaplanuj zmianę liczby pakietów, wstrzymanie albo rezygnację | Subskrypcja |  | Zaplanowano zmianę |  |
+| Subskrypcje | Moja subskrypcja | Klient | Cofnij zaplanowaną zmianę | Subskrypcja |  | Cofnięto zaplanowaną zmianę |  |
+| Sprzedaż |  |  | Utwórz zamówienie z subskrypcji | Zamówienie | Utworzono zamówienie z subskrypcji |  |  |
 | Subskrypcje | Świeże kawy według półek | Pracownik palarni | Ustal standardowy skład pakietu | Tura wysyłek | Ustalono standardowy skład pakietu |  |  |
 | Magazyn |  |  | Zarezerwuj kawy do pakietu | Stan kawy | Zarezerwowano kawy do pakietu | Zabrakło kawy do pakietu |  |
-| Subskrypcje | Dostępne świeże kawy | Pracownik palarni | Zmień skład pakietu ręcznie | Tura wysyłek |  | Zmieniono skład pakietu ręcznie; Odnotowano wyjątek od świeżości |  |
-| Sprzedaż |  |  | Utwórz zamówienie z subskrypcji | Zamówienie | Utworzono zamówienie z subskrypcji |  |  |
-| Subskrypcje |  |  | Wstrzymaj subskrypcję | Subskrypcja |  | Wstrzymano subskrypcję |  |
-| Magazyn |  |  | Zwolnij kawy | Stan kawy |  | Zwolniono zarezerwowane kawy |  |
+| Subskrypcje | Dostępne świeże kawy | Pracownik palarni | Zmień skład pakietu ręcznie | Tura wysyłek |  | Zmieniono skład pakietu ręcznie |  |
+| Subskrypcje |  |  | Zakończ realizację | Subskrypcja | Zakończono realizację | Wstrzymano subskrypcję; Zakończono subskrypcję |  |
+| Subskrypcje |  |  | Odnotuj brak płatności | Subskrypcja |  | Wstrzymano subskrypcję; Zakończono subskrypcję |  |
 | Sprzedaż |  |  | Anuluj zamówienie | Zamówienie |  | Anulowano nieopłacone zamówienie |  |
 | Subskrypcje | Moja subskrypcja | Klient | Wznów subskrypcję | Subskrypcja |  | Wznowiono subskrypcję |  |
+| Subskrypcje |  |  | Zakończ po terminie wznowienia | Subskrypcja |  | Zakończono subskrypcję |  |
 
 ## Polityki
 
@@ -123,16 +132,17 @@ Jeden wiersz to jeden krok, w kolejności z tablicy. Pogrubione zdarzenie jest p
 | Gdy wpłata dotarła po czasie | zwróć wpłatę |
 | Gdy opłacono zamówienie | wystaw paragon lub fakturę |
 | Gdy odrzucono płatność za pakiet | ponów obciążenie karty |
-| Gdy odrzucono płatność za pakiet po raz trzeci | wstrzymaj subskrypcję |
+| Gdy odrzucono płatność za pakiet po raz trzeci | odnotuj brak płatności w subskrypcji |
 | Gdy skompletowano zamówienie | wydaj kawy z magazynu |
-| Tydzień przed turą wysyłek | zamknij zmiany w turze |
-| Gdy nadszedł tydzień wysyłki | rozpocznij turę wysyłek |
-| Gdy ustalono standardowy skład pakietu | zarezerwuj kawy do pakietu |
-| Gdy zarezerwowano kawy do pakietu | utwórz zamówienie z subskrypcji |
-| Gdy zmieniono skład pakietu ręcznie | zarezerwuj kawy do pakietu |
+| 3 dni przed datą wysyłki tury | zamknij zmiany w turze |
+| Gdy zamknięto zmiany w turze | rozpocznij realizację subskrypcji tej tury |
+| Gdy zamknięto zmiany w turze | zakończ wstrzymane subskrypcje tej tury, którym minął termin wznowienia |
+| Gdy rozpoczęto realizację | utwórz zamówienie z subskrypcji |
 | Gdy utworzono zamówienie z subskrypcji | opłać je podpiętą kartą |
-| Gdy wstrzymano subskrypcję | zwolnij kawy pakietu |
-| Gdy wstrzymano subskrypcję | anuluj jej nieopłacone zamówienie |
+| Gdy opłacono zamówienie z subskrypcji | zarezerwuj kawy do pakietu według składu tury |
+| Gdy zmieniono skład pakietu ręcznie | zarezerwuj kawy do pakietu |
+| Gdy nadano przesyłkę z pakietem | zakończ realizację |
+| Gdy wstrzymano lub zakończono subskrypcję z braku płatności | anuluj jej nieopłacone zamówienie |
 
 ## Hot spoty i decyzje
 
@@ -143,14 +153,17 @@ Jeden wiersz to jeden krok, w kolejności z tablicy. Pogrubione zdarzenie jest p
 | Co, gdy rezerwacja wygaśnie w trakcie płatności? | Płatność przedłuża rezerwację, ale ma własny limit czasu. Potem kawa wraca do sprzedaży. |
 | Czy kod ogólny łączy się z rabatem w koszyku? | Nie. Promocje się nie łączą: obowiązuje większy rabat. |
 | Co, gdy wpłata dotrze po upływie czasu? | Zwracamy wpłatę automatycznie. Kawa mogła już trafić do innego klienta. |
-| Po ilu próbach wstrzymujemy subskrypcję? | Stała reguła: 3 próby. Do tego czasu kawy pakietu są zarezerwowane. |
+| Po ilu próbach wstrzymujemy subskrypcję? | Stała reguła: 3 próby, w dniach −3, −2 i −1 przed datą wysyłki. Kawy rezerwujemy dopiero po opłaceniu, bo cena pakietu nie zależy od składu. |
 | Magazyn: nasz system czy zewnętrzny? | Nasz, prosty: partie, ilości, rezerwacje i wydanie. Bez pełnego WMS. |
 | Subskrypcja przez koszyk czy osobno? | Osobno. Zakup można opłacić BLIKIEM, a subskrypcja wymaga podpiętej karty. |
 | Czy rabaty obejmują subskrypcję? | Nie. Rabaty dotyczą tylko zakupów w sklepie. |
-| Do kiedy klient może zmienić wariant albo zakończyć subskrypcję? | Do tygodnia przed turą wysyłek. Później zmiana lub zakończenie działa od kolejnego miesiąca. |
-| Co z piątym tygodniem miesiąca? | Tygodnie rozkładają pracownicy. Reguła: każda subskrypcja dostaje pakiet raz w miesiącu. |
+| Do kiedy klient może zmienić liczbę pakietów, wstrzymać albo zrezygnować? | Do zamknięcia zmian w turze, 3 dni przed datą wysyłki: trzy dni mieszczą trzy próby obciążenia karty. Potem tylko planuje zmianę, a plan wykonuje się po nadaniu przesyłki. |
+| Co z piątym tygodniem miesiąca? | Są 4 tury. Klient wybiera turę raz, przy zakładaniu; domyślnie najbliższą możliwą. Daty wysyłki tur ustala firma w harmonogramie tur. |
 | Co, gdy brakuje świeżych kaw do pakietu? | Pracownik ustala skład pojedynczych pakietów z tego, co jest, i odnotowuje to w systemie. |
-| Czy można włożyć kawę starszą niż 14 dni? | Wyjątkowo tak, maksymalnie 15 dni. System ostrzega i zapisuje wyjątek. |
+| Czy można włożyć kawę starszą niż 14 dni? | Tak. 14 dni to cel świeżości, a nie granica; na stronie obiecujemy świeżą kawę bez dat. Granicę wyznacza maksymalny wiek partii ustawiany przez firmę (domyślnie 21 dni). |
+| Espresso i przelew w jednej subskrypcji? | Nie. Rodzaj pakietu jest stały; klient może mieć kilka subskrypcji, także takich samych, każdą z własnym adresem i turą. Więcej kawy w jednej przesyłce daje liczba pakietów. |
+| Karta na subskrypcję czy na klienta? | Jedna podpięta karta klienta dla wszystkich subskrypcji; każda subskrypcja jest obciążana osobno, w swojej turze. |
+| Jak długo można wstrzymać subskrypcję? | Najwyżej 3 cykle; wstrzymuje klient albo system po trzeciej odrzuconej płatności. Bez wznowienia subskrypcja kończy się przy zamknięciu zmian w turze w czwartym cyklu. |
 
 ## Granice kontekstów i agregaty
 
@@ -187,9 +200,10 @@ flowchart LR
     Platnosci -->|"Opłacono zamówienie"| Dokumenty
     Platnosci -.->|"Opłacono zamówienie: lista do kompletacji"| Wysylka
     Platnosci -->|"Odrzucono płatność po raz trzeci"| Subskrypcje
-    Subskrypcje -->|"Ustalono lub zmieniono skład pakietu, Wstrzymano subskrypcję"| Magazyn
-    Subskrypcje -->|"Wstrzymano subskrypcję"| Sprzedaz
-    Magazyn -->|"Zarezerwowano kawy do pakietu"| Sprzedaz
+    Platnosci -->|"Opłacono zamówienie z subskrypcji"| Magazyn
+    Subskrypcje -->|"Ustalono lub zmieniono skład pakietu"| Magazyn
+    Subskrypcje -->|"Rozpoczęto realizację, Wstrzymano lub zakończono subskrypcję"| Sprzedaz
+    Wysylka -->|"Nadano przesyłkę"| Subskrypcje
     Wysylka -->|"Skompletowano zamówienie"| Magazyn
     Platnosci --- OP
     Wysylka --- KU
@@ -201,13 +215,15 @@ Strzałka prowadzi od kontekstu, w którym zachodzi zdarzenie, do kontekstu, kt�
 | --- | --- | --- |
 | Sprzedaż | Koszyk | Kawy z ceną i rezerwacją, sposób dostawy, rabat w koszyku |
 | Sprzedaż | Zamówienie | Czas na płatność, ogólny kod rabatowy, anulowanie nieopłaconego |
-| Subskrypcje | Subskrypcja | Wariant, podpięta karta, jeden pakiet w miesiącu, wstrzymanie i wznowienie |
-| Subskrypcje | Tura wysyłek | Zamknięcie zmian, standardowy skład pakietu, ręczne zmiany, wyjątki od świeżości |
-| Magazyn | Stan kawy | Ile paczek kawy mamy i ile zarezerwowano: rezerwacje, przedłużenia, zwolnienia, wydanie, ostatnia sztuka. |
+| Subskrypcje | Subskrypcja | Rodzaj pakietu, liczba pakietów, tura, stan i zaplanowana zmiana, jedna realizacja w cyklu, wstrzymanie i wznowienie ([maszyna stanów](stateDiagram-subscription.md)) |
+| Subskrypcje | Tura wysyłek | Zamknięcie zmian według harmonogramu tur, standardowy skład pakietu, ręczne zmiany |
+| Magazyn | Stan kawy | Partie z datą wypału; ile paczek kawy mamy i ile zarezerwowano: rezerwacje, przedłużenia, zwolnienia, wydanie, ostatnia sztuka, maksymalny wiek partii. |
 | Płatności | Płatność | Opłata zamówienia z limitem czasu, ponowienia, zwrot wpłaty po czasie. Na zewnątrz: Operator płatności |
 | Płatności | Podpięta karta | Zgoda klienta na comiesięczne obciążanie karty |
 | Wysyłka | Przesyłka | Mielenie na życzenie, kompletacja, nadanie. Na zewnątrz: Kurier |
 | Dokumenty sprzedaży | Dokument sprzedaży | Paragon albo faktura do opłaconego zamówienia. Osobny kontekst: rządzą nim przepisy podatkowe, nie sprzedaż kawy. |
+
+Niezmienniki agregatów, obiekty wartości i identyfikatory są w [`aggregates-and-invariants.md`](aggregates-and-invariants.md).
 
 ## Słownik języka wszechobecnego
 
@@ -220,6 +236,7 @@ Nazwy w kodzie to propozycje; obowiązują od chwili, gdy pojawią się w modelu
 | Kawa | Produkt w sprzedaży, sprzedawany w paczkach kawy | Coffee | Partia |
 | Opakowanie | Pusta torebka; też typ opakowania: 250 g, 500 g, 1 kg (100 g tylko w ofercie limited) | Packaging | Paczka kawy |
 | Paczka kawy | Torebka wypełniona kawą: to sprzedajemy i liczymy w magazynie. Potocznie też „torebka kawy” | Bag | Opakowanie, przesyłka |
+| Liczba paczek kawy | Ile paczek kawy jest w partii, w rezerwacji albo w wydaniu | BagCount | Liczba pakietów |
 | Partia | Kawa z jednego wypału: data wypału i liczba paczek kawy | Batch | Kawa |
 | Półka | Kategoria oferty: Klasyczna, Odkrywcza, Rarytas | Shelf | Miejsce składowania w magazynie |
 | Zestaw | Produkt z kilku kaw, np. kawy z Etiopii na święta | Bundle | Pakiet |
@@ -227,27 +244,39 @@ Nazwy w kodzie to propozycje; obowiązują od chwili, gdy pojawią się w modelu
 | Limit na klienta | Ile sztuk oferty limited może kupić jeden klient; domyślnie 5, ustawia firma | PurchaseLimit |  |
 | Koszyk | Kawy wybrane przez klienta przed złożeniem zamówienia | Cart | Zamówienie |
 | Rezerwacja w koszyku | Kawa odłożona dla klienta na czas ustawiony przez firmę (domyślnie 15 minut), przedłużana na czas płatności | CartReservation | Rezerwacja na pakiet |
-| Rezerwacja na pakiet | Kawy odłożone do pakietu subskrypcji do opłacenia albo wstrzymania subskrypcji | BoxReservation | Rezerwacja w koszyku |
+| Rezerwacja na pakiet | Kawy odłożone do opłaconego pakietu subskrypcji, do kompletacji | BoxReservation | Rezerwacja w koszyku |
 | Sposób dostawy | Wybrany przez klienta sposób doręczenia przesyłki, z ceną | DeliveryMethod |  |
+| Adres dostawy | Odbiorca, ulica, kod pocztowy i miasto; każda subskrypcja ma własny | ShippingAddress |  |
 | Darmowa dostawa | Dostawa bez opłaty od 150 zł po rabacie w koszyku | FreeDelivery | Rabat |
 | Rabat w koszyku | Obniżka liczona w koszyku; od kwoty po nim zależy darmowa dostawa | CartDiscount | Ogólny kod rabatowy |
 | Ogólny kod rabatowy | Kod wpisany tuż przed płatnością, dotyczy złożonego zamówienia; nie łączy się z rabatem w koszyku | DiscountCode | Rabat w koszyku |
 | Zamówienie | Zakup do opłacenia i wysłania; powstaje z koszyka albo z subskrypcji | Order | Koszyk, subskrypcja |
 | Płatność | Opłata jednego zamówienia, z limitem czasu | Payment | Podpięta karta |
+| Kwota | Cena albo suma do zapłaty, liczona w groszach | Money |  |
 | Zwrot wpłaty | Oddanie pieniędzy za wpłatę, która dotarła po upływie czasu na płatność | PaymentRefund | Zwrot towaru (poza zakresem) |
 | Podpięta karta | Zgoda klienta na comiesięczne obciążanie karty przez operatora płatności | CardMandate | Płatność |
-| Subskrypcja | Umowa na comiesięczne pakiety, opłacane podpiętą kartą | Subscription | Zamówienie |
-| Wariant subskrypcji | Espresso albo przelew; decyduje o składzie pakietu | SubscriptionVariant | Pakiet |
-| Pakiet | Comiesięczna dostawa kaw w subskrypcji | SubscriptionBox | Zestaw, przesyłka |
-| Cykl miesięczny | Miesięczny rytm jednej subskrypcji: dokładnie jeden pakiet w miesiącu | SubscriptionCycle | Tura wysyłek |
-| Tura wysyłek | Cotygodniowa wysyłka pakietów dla subskrypcji przypisanych do danego tygodnia; zmiany zamyka tydzień wcześniej | ShippingRound | Cykl miesięczny |
+| Subskrypcja | Umowa na comiesięczne pakiety jednego rodzaju, opłacane podpiętą kartą klienta; klient może mieć kilka, każdą z własnym adresem i turą | Subscription | Zamówienie |
+| Rodzaj pakietu | Espresso albo przelew; stały przez całe życie subskrypcji, decyduje o składzie pakietu | BoxType | Liczba pakietów |
+| Pakiet | Zestaw kaw jednego rodzaju w subskrypcji; w cyklu klient dostaje tyle pakietów, ile wynosi liczba pakietów | SubscriptionBox | Zestaw, przesyłka |
+| Liczba pakietów | Ile pakietów klient dostaje w cyklu, w jednej przesyłce; od 1 do limitu | BoxCount | Kilka subskrypcji |
+| Limit liczby pakietów | Najwięcej pakietów w jednej subskrypcji; domyślnie 10, ustawia firma. Więcej to zamówienie B2B | BoxCountLimit | Limit na klienta |
+| Cykl miesięczny | Miesięczny rytm jednej subskrypcji: najwyżej jedna realizacja w miesiącu | SubscriptionCycle | Tura wysyłek |
+| Tura wysyłek | Wysyłka pakietów subskrypcji przypisanych do danego tygodnia miesiąca (tury 1–4); zmiany zamyka 3 dni przed datą wysyłki | ShippingRound | Cykl miesięczny |
+| Tura subskrypcji | Tura (1–4) wybrana przy zakładaniu subskrypcji; nie zmienia się | ShippingRoundNumber | Tura wysyłek |
+| Harmonogram tur | Daty wysyłki tur ustalane przez firmę, z dniami roboczymi i świętami | ShippingSchedule |  |
+| Realizacja | Obsługa pakietów jednego cyklu od zamknięcia zmian w turze do nadania przesyłki; stan subskrypcji „W realizacji” | IN_PROGRESS (stan) | Kompletacja |
+| Zaplanowana zmiana | Decyzja klienta podjęta w realizacji (liczba pakietów, wstrzymanie albo rezygnacja), wykonywana po nadaniu przesyłki; najwyżej jedna | PlannedChange |  |
+| Rezygnacja | Decyzja klienta o końcu subskrypcji | cancel (komenda) | Zakończenie (stan, także z braku płatności) |
+| Przyczyna wstrzymania | Klient albo brak płatności | PauseReason |  |
+| Termin wznowienia | Zamknięcie zmian w turze subskrypcji w czwartym cyklu po ostatniej realizacji; bez wznowienia subskrypcja się kończy | ResumeDeadline |  |
 | Standardowy skład pakietu | Skład ustalany w systemie przez pracownika dla całej tury (po uzgodnieniu z roasterem); przy braku kaw pracownik zmienia skład pojedynczych pakietów | StandardBoxContents |  |
-| Wyjątek od świeżości | Kawa starsza niż 14 dni od wypału (maksymalnie 15) włożona do pakietu; system ostrzega i go zapisuje | FreshnessException |  |
-| Stan kawy | Ile paczek danej kawy w danym opakowaniu mamy i ile jest zarezerwowanych | StockItem | Partia |
+| Cel świeżości | 14 dni od wypału; starsza partia może trafić do pakietu, a system ją oznacza | FreshnessTarget | Maksymalny wiek partii |
+| Maksymalny wiek partii | Granica wieku partii, z której rezerwujemy do pakietu; domyślnie 21 dni, ustawia firma | MaxBatchAge | Cel świeżości |
+| Stan kawy | Ile paczek danej kawy w danym opakowaniu mamy i ile jest zarezerwowanych, w podziale na partie | StockItem | Partia |
 | Magazyn | Nasz prosty system: partie, ilości, rezerwacje i wydanie do kompletacji | Inventory | Pełny system WMS |
 | Wydanie kaw | Zdjęcie ze stanu paczek kawy z kompletowanego zamówienia | StockIssue | Zwolnienie rezerwacji |
 | Mielenie na życzenie | Zmielenie kawy dla klienta przed kompletacją; takiej kawy nie można zwrócić | Grinding |  |
-| Kompletacja | Zebranie paczek kawy z zamówienia i przygotowanie przesyłki | Fulfillment | Ustalanie składu pakietu |
+| Kompletacja | Zebranie paczek kawy z zamówienia i przygotowanie przesyłki | Fulfillment | Ustalanie składu pakietu, realizacja |
 | Przesyłka | Zapakowane zamówienie przekazywane kurierowi. W firmie mówi się też „paczka”, w modelu tylko „przesyłka” | Shipment | Paczka kawy |
 | Dokument sprzedaży | Paragon albo faktura wystawiane do opłaconego zamówienia | SalesDocument |  |
 | Operator płatności | Zewnętrzna firma, która obsługuje płatności i podpięte karty | PaymentProvider |  |

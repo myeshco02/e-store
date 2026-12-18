@@ -11,7 +11,7 @@ e-store to backend sklepu internetowego średniej palarni kawy speciality. Dokum
 
 ## Wyróżnik: subskrypcja i świeżość
 
-Klient co miesiąc dostaje pakiet kaw wypalonych najwyżej 14 dni wcześniej, za każdym razem z nowymi kawami. Pakiet ma dwa warianty, espresso i przelew, a jego skład wynika z półek oferty i reguły rotacji. Stan prowadzimy w partiach z datą wypału, więc system wie, jak świeża jest każda sztuka. Starsze partie trafiają do sprzedaży z przeceną, a najstarsze wypadają z oferty.
+Klient co miesiąc dostaje świeżo wypaloną kawę, za każdym razem nowe kawy; celem jest najwyżej 14 dni od wypału. Wybiera rodzaj pakietu (espresso albo przelew), liczbę pakietów i tydzień wysyłki; skład pakietu wynika z półek oferty i reguły rotacji. Stan prowadzimy w partiach z datą wypału, więc system wie, jak świeża jest każda sztuka. Starsze partie trafiają do sprzedaży z przeceną, a najstarsze wypadają z oferty.
 
 ## Oferta
 
@@ -24,12 +24,12 @@ Klient co miesiąc dostaje pakiet kaw wypalonych najwyżej 14 dni wcześniej, za
 ## Główny przepływ
 
 1. Pracownik palarni przyjmuje partię wypału.
-2. Klient zakłada subskrypcję: wariant, adres, karta płatnicza.
-3. Pakiety wysyłamy w cotygodniowych turach. Przed turą pracownik palarni ustala skład pakietu ze świeżych partii, a system rezerwuje kawy.
-4. Operator płatności obciąża kartę; powstaje paragon albo faktura.
+2. Klient zakłada subskrypcję: rodzaj i liczba pakietów, tura, adres, karta płatnicza.
+3. Pakiety wysyłamy w cotygodniowych turach. Na 3 dni przed wysyłką zamykamy zmiany, a operator płatności obciąża kartę; powstaje paragon albo faktura.
+4. Pracownik palarni ustala skład pakietu ze świeżych partii, a system rezerwuje kawy do opłaconych pakietów.
 5. Przesyłka wyjeżdża, a klient dostaje powiadomienie w czasie rzeczywistym.
 
-Gdy płatność się nie uda, system ponawia obciążenie, a kawy czekają zarezerwowane. Po trzech nieudanych próbach wstrzymuje subskrypcję i zwalnia kawy. Obok subskrypcji działa sprzedaż jednorazowa, w tym premiery limited, w których wielu klientów walczy o ostatnie sztuki.
+Gdy płatność się nie uda, system ponawia obciążenie. Po trzech nieudanych próbach pakiet nie wyjeżdża, a subskrypcja zostaje wstrzymana. Obok subskrypcji działa sprzedaż jednorazowa, w tym premiery limited, w których wielu klientów walczy o ostatnie sztuki.
 
 ## Role
 

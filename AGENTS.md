@@ -28,7 +28,7 @@ Celem jest dobrze zaprojektowany i dobrze napisany system: poprawna architektura
 
 - `docs/adr/` – decyzje architektoniczne.
 - `docs/architecture/event-storming.md` – procesy (zdarzenia, komendy, polityki), granice kontekstów i słownik języka wszechobecnego (Ubiquitous Language) z propozycjami nazw w kodzie.
-- `docs/architecture/aggregates-and-invariants.md` – value objects, silnie typowane ID, niezmienniki, scenariusze Given–When–Then (nazwy według słownika z `event-storming.md`).
+- `docs/architecture/aggregates-and-invariants.md` – value objects, silnie typowane ID, niezmienniki, scenariusze Given–When–Then, wzorce w domenie (nazwy według słownika z `event-storming.md`).
 - `docs/architecture/stateDiagram-*.md` – maszyny stanów agregatów i operacje zakazane w danych stanach.
 - `docs/architecture/context-map.md` – bounded contexts, relacje i specyfikacja ACL.
 - `docs/contracts/openapi-*.yaml` – kontrakty HTTP usług.
