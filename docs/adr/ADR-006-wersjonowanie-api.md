@@ -44,10 +44,12 @@ Wybieram **Opcję A**, ponieważ jawna wersja pozwala wdrażać usługi osobno, 
 | Pole wymagane staje się opcjonalne lub może być `null` | zgodna | łamie |
 | Nowa wartość `enum` | zgodna | zgodna tylko dzięki regule konsumenta poniżej |
 | Ostrzejsza walidacja | łamie | zgodna |
+| Luźniejsza walidacja (np. dłuższy tekst) | zgodna | łamie, jeśli wartość wraca w odpowiedzi |
 | Nowy endpoint | zgodna | zgodna |
-| Zmiana znaczenia, jednostki, kodu HTTP albo `errorCode` | łamie | łamie |
+| Nowy kod HTTP błędu albo nowy `errorCode` | nie dotyczy | zgodna tylko dzięki regule konsumenta poniżej |
+| Zmiana znaczenia, jednostki albo istniejącego kodu HTTP lub `errorCode` | łamie | łamie |
 
-**Reguła konsumenta (*Tolerant Reader*).** Konsument ma własny typ odpowiedzi w `infrastructure`, czyta tylko potrzebne pola, ignoruje nieznane i obsługuje nieznaną wartość `enum`. Nie importuje typów dawcy.
+**Reguła konsumenta (*Tolerant Reader*).** Konsument ma własny typ odpowiedzi w `infrastructure`, czyta tylko potrzebne pola, ignoruje nieznane i obsługuje nieznaną wartość `enum` oraz nieznany kod błędu (4xx jako błąd żądania, 5xx jako awarię dawcy). Nie importuje typów dawcy.
 
 ## 4. Konsekwencje
 

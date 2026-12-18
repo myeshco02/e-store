@@ -95,9 +95,9 @@ Granica chroni Płatności przed modelem operatora. Port leży w `services/payme
 
 ```mermaid
 flowchart LR
-    App["Warstwa aplikacji<br/>(Płatności)"] -->|"chargeCard(paymentId, cardMandateId, Money)"| Port["Port<br/>PaymentProviderPort"]
+    App["Warstwa aplikacji<br/>(Płatności)"] -->|"chargeCard(paymentId, attempt, cardMandateId, Money)"| Port["Port<br/>PaymentProviderPort"]
     Port --> Tr["Translator<br/>PaymentProviderChargeTranslator"]
-    Tr -->|"żądanie operatora:<br/>amount 129.99, currency PLN, mandate_ref"| Ad["Adapter<br/>PaymentProviderAdapter"]
+    Tr -->|"żądanie operatora:<br/>amount 129.99, currency PLN, mandate_ref,<br/>idempotency_key"| Ad["Adapter<br/>PaymentProviderAdapter"]
     Ad -->|"HTTPS POST /charges"| Op["Operator płatności"]
     Op -->|"201 status succeeded, charge_id"| Ad
     Ad --> Tr
@@ -119,9 +119,11 @@ export type CardChargeResult =
   | { outcome: 'REJECTED'; reason: RejectionReason };
 
 export abstract class PaymentProviderPort {
-  // Obciąża podpiętą kartę klienta kwotą płatności.
+  // Obciąża podpiętą kartę klienta kwotą płatności. Ponowienie tej samej próby
+  // (attempt) po timeoucie nie obciąża karty drugi raz.
   abstract chargeCard(
     paymentId: PaymentId,
+    attempt: number,
     cardMandateId: CardMandateId,
     amount: Money,
   ): Promise<CardChargeResult>;
@@ -135,6 +137,7 @@ export abstract class PaymentProviderPort {
 | --- | --- | --- |
 | `amount: "129.99"` i `currency: "PLN"` | `Money` (12 999 groszy, [obiekt wartości](aggregates-and-invariants.md#obiekty-wartości)) | Translator czyta kwotę bez zależności od ustawień regionalnych; waluta inna niż PLN to błąd kontraktu operatora: `PaymentProviderContractException`, wyjątek integracyjny bez ponowienia. |
 | `mandate_ref` | `CardMandateId` | Identyfikator zgody operatora zapisany przy Podpiętej karcie; w żądaniu tłumaczony z powrotem. |
+| `idempotency_key` | `PaymentId` i numer próby (`attempt`) | Translator składa klucz z obu wartości. Gdy operator obciążył kartę, ale odpowiedź przepadła, ponowienie z tym samym kluczem zwraca wynik pierwszego obciążenia. Kolejna próba po odrzuceniu ma nowy numer, więc i nowy klucz. |
 | `charge_id` | `chargeReference` w `CardChargeResult` | Tylko do uzgodnień z operatorem; nie staje się naszym identyfikatorem płatności. |
 | `error_code`: `card_declined`, `insufficient_funds`, `expired_card` | `RejectionReason`: `CARD_DECLINED`, `INSUFFICIENT_FUNDS`, `CARD_EXPIRED` | Wynik `REJECTED`, zdarzenie „Odrzucono płatność”, ponowienie według polityki; przy `CARD_EXPIRED` klient musi podpiąć nową kartę. |
 | HTTP 5xx, timeout, nieznany `error_code` | `PaymentProviderUnavailableException` | Wyjątek integracyjny (przejściowy): ponowienie, a nieznany kod także alert. |

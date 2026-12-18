@@ -8,7 +8,7 @@ Przed zmianą kodu sprawdź specyfikację z mapy dokumentacji w głównym `AGENT
 
 Każdy bounded context to osobna aplikacja Nest w `services/<context>/` ([ADR-003](../docs/adr/ADR-003-monorepo-usluga-na-bounded-context.md)). Warstwy to foldery w `src/`: `domain` ← `application` ← `infrastructure` / `presentation`. Wariant wnętrza usługi (Rich Domain Model albo Transaction Script) wynika z [mapy kontekstów](../docs/architecture/context-map.md#konteksty-i-ich-klasyfikacja) i [ADR-005](../docs/adr/ADR-005-mikroarchitektura-wedlug-typu-poddomeny.md); w Transaction Script logika jest w serwisach `application`, a `domain` ma proste encje, obiekty wartości i wyjątki, bez niezmienników w encjach.
 
-- `domain` nie importuje niczego spoza siebie: zero NestJS, Prismy i innych bibliotek infrastrukturalnych. Pilnuje tego, razem z kierunkiem `application` → `domain`, reguła `no-restricted-imports` w [`.oxlintrc.json`](../.oxlintrc.json) (`pnpm lint`); importy między usługami blokuje `rootDir` w `tsconfig.build.json` (`pnpm build`).
+- `domain` nie importuje niczego spoza siebie: zero NestJS, Prismy i innych bibliotek infrastrukturalnych. Importy warstw i wymienionych frameworków odrzuca reguła `no-restricted-imports` w [`.oxlintrc.json`](../.oxlintrc.json) (`pnpm lint`), a importy z innej usługi ścieżką względną `rootDir` w `tsconfig.build.json` (`pnpm build`). Innych paczek i modułów `node:*` lint jeszcze nie wykrywa, zakaz obowiązuje mimo to.
 - `application` zależy tylko od `domain`; definiuje porty (repozytoria, porty wyjściowe) jako klasy abstrakcyjne lub tokeny `Symbol`.
 - Predykaty wszystkich strażników i to, które już działają, są w [`fitness-functions.md`](../docs/architecture/fitness-functions.md) (`FF-01`–`FF-05`, `FF-08`).
 - `infrastructure` implementuje porty (Prisma, ACL); jej klasy nie są eksportowane poza moduł usługi.
@@ -38,7 +38,7 @@ Prisma z osobnym modelem persystencji ([ADR-002](../docs/adr/ADR-002-prisma-z-os
 - Źródłem prawdy jest `docs/contracts/openapi-<context>.yaml`, a nie kod: kontroler i DTO odwzorowują jego ścieżki, nazwy pól, ograniczenia, kody HTTP i `errorCode`. Zmiana API zaczyna się od kontraktu, zgodnie z [ADR-006](../docs/adr/ADR-006-wersjonowanie-api.md).
 - Usługa wywołująca ma w `infrastructure` własny adapter i własny typ odpowiedzi; nie importuje typów z usługi dawcy. Ignoruje nieznane pola i obsługuje nieznaną wartość `enum`.
 - `Idempotency-Key` dla `POST` powstaje raz, przed pierwszą próbą, i jest taki sam przy każdym ponowieniu; zakaz losowania go wewnątrz pętli ponowień.
-- Sprawdzenie: `pnpm lint` (składnia kontraktu i przykłady), `FF-06` (odpowiedzi usługi).
+- Sprawdzenie: `pnpm lint` (składnia kontraktu i przykłady), `FF-06` (odpowiedzi usługi, gdy powstanie jej API).
 
 ## 5. Testy
 

@@ -8,7 +8,8 @@ info:
     Na mapie kontekstów Płatności są kontekstem Generic z Open Host Service i
     Published Language. Sprzedaż opłaca zamówienie z subskrypcji podpiętą kartą
     (`payOrder`) i sprawdza stan płatności (`getPayment`). Subskrypcje sprawdzają
-    kartę przed wznowieniem po braku płatności (`getCardMandate`, INV-04). Model
+    kartę (`getCardMandate`) przy zakładaniu subskrypcji i przed wznowieniem po
+    braku płatności (INV-04). Model
     operatora płatności nie wychodzi poza Anti-Corruption Layer, więc kontrakt go
     nie zna. Płatności klienta w sklepie (np. BLIK) są poza tym kontraktem.
     Zasady zmian: docs/adr/ADR-006-wersjonowanie-api.md.
@@ -38,8 +39,14 @@ paths:
         Tworzy płatność za zamówienie i obciąża podpiętą kartę klienta. Odrzucenie
         karty to spodziewany wynik biznesowy: odpowiedź 201 ze statusem `REJECTED`,
         nie błąd HTTP. Kolejne próby obciążenia (łącznie 3) wykonują same Płatności.
-        Powtórka z tym samym `Idempotency-Key` i tą samą treścią zwraca zapisaną
-        odpowiedź i nie obciąża karty ponownie.
+
+
+        Ponowienia z tym samym `Idempotency-Key` i tą samą treścią: zapisywana jest
+        tylko odpowiedź 201, więc powtórka po niej zwraca stan z chwili zapisu i nie
+        obciąża karty (bieżący stan daje `getPayment`). Po 503, 500 albo utraconej
+        odpowiedzi płatność czeka jako `PENDING`, a ponowienie kończy tę samą próbę
+        obciążenia. Po 400, 404 i 422 `payment_deadline_passed` płatność nie powstaje
+        i klucz pozostaje wolny.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -61,6 +68,7 @@ paths:
           description: Płatność utworzona, karta obciążona albo odrzucona
           headers:
             Location:
+              required: true
               description: Adres utworzonej płatności
               schema:
                 type: string
@@ -83,7 +91,9 @@ paths:
         '404':
           $ref: '#/components/responses/CardMandateNotFound'
         '409':
-          description: Pierwsze żądanie z tym kluczem jeszcze trwa albo zamówienie ma już płatność
+          description: >-
+            Pierwsze żądanie z tym kluczem jeszcze trwa (ponów później z tym samym
+            kluczem) albo zamówienie ma już płatność (nie ponawiaj)
           content:
             application/problem+json:
               schema:
@@ -132,6 +142,8 @@ paths:
                     detail: Payment deadline 2027-03-09T22:59:59Z has passed
                     instance: /api/v1/payments
                     errorCode: payment_deadline_passed
+        '500':
+          $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/PaymentProviderUnavailable'
 
@@ -180,6 +192,8 @@ paths:
                     detail: Payment 9b2d7c14-6e0f-4a53-8f1d-2c5b7e9a0d36 not found
                     instance: /api/v1/payments/9b2d7c14-6e0f-4a53-8f1d-2c5b7e9a0d36
                     errorCode: payment_not_found
+        '500':
+          $ref: '#/components/responses/InternalError'
 
   /api/v1/customers/{customerId}/card-mandate:
     get:
@@ -214,10 +228,18 @@ paths:
                     cardMandateId: 1e4f8a92-3c6b-4d75-b0e8-5a9d2f7c6b13
                     customerId: 3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90
                     working: true
+                notWorkingCard:
+                  summary: Operator nie pozwala obciążyć karty, np. wygasła
+                  value:
+                    cardMandateId: 1e4f8a92-3c6b-4d75-b0e8-5a9d2f7c6b13
+                    customerId: 3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90
+                    working: false
         '400':
           $ref: '#/components/responses/ValidationFailed'
         '404':
           $ref: '#/components/responses/CardMandateNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/PaymentProviderUnavailable'
 
@@ -269,7 +291,7 @@ components:
 
     PaymentResponse:
       type: object
-      required: [paymentId, orderId, amount, status, rejectionReason, paidAt, chargeAttempts]
+      required: [paymentId, orderId, amount, status, rejectionReason, paidAt, chargeAttempts, nextChargeAt]
       properties:
         paymentId:
           type: string
@@ -284,7 +306,9 @@ components:
           enum: [PENDING, PAID, REJECTED, EXPIRED]
           description: >-
             `PENDING`: wynik obciążenia jeszcze nieznany. `PAID`: opłacono zamówienie.
-            `REJECTED`: ostatnie obciążenie odrzucone. `EXPIRED`: upłynął czas na płatność.
+            `REJECTED`: ostatnie obciążenie odrzucone; z `nextChargeAt` płatność może
+            jeszcze przejść w `PAID`, bez niego odrzucenie jest ostateczne. `EXPIRED`:
+            upłynął czas na płatność.
         rejectionReason:
           type: [string, 'null']
           enum: [CARD_DECLINED, INSUFFICIENT_FUNDS, CARD_EXPIRED, null]
@@ -297,6 +321,10 @@ components:
           type: integer
           minimum: 0
           description: Liczba wykonanych prób obciążenia karty
+        nextChargeAt:
+          type: [string, 'null']
+          format: date-time
+          description: Termin kolejnej próby po odrzuceniu; `null`, gdy kolejnej próby nie będzie
 
     CardMandateResponse:
       type: object
@@ -348,6 +376,7 @@ components:
         rejectionReason: null
         paidAt: '2027-03-07T08:00:02Z'
         chargeAttempts: 1
+        nextChargeAt: null
     RejectedPayment:
       summary: Operator odrzucił kartę
       value:
@@ -358,6 +387,7 @@ components:
         rejectionReason: INSUFFICIENT_FUNDS
         paidAt: null
         chargeAttempts: 1
+        nextChargeAt: '2027-03-08T08:00:00Z'
 
   responses:
     ValidationFailed:
@@ -388,12 +418,29 @@ components:
                 status: 404
                 detail: Customer 3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90 has no card mandate
                 errorCode: card_mandate_not_found
+    InternalError:
+      description: >-
+        Błąd po stronie Płatności, np. odpowiedź operatora niezgodna z jego umową.
+        Wymaga interwencji, więc nie ponawiaj automatycznie.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          examples:
+            internalError:
+              value:
+                type: about:blank
+                title: Internal Server Error
+                status: 500
+                detail: Unexpected error
+                errorCode: internal_error
     PaymentProviderUnavailable:
       description: >-
         Operator płatności jest chwilowo niedostępny. Ponów żądanie po czasie z
         `Retry-After`, a `payOrder` z tym samym `Idempotency-Key`.
       headers:
         Retry-After:
+          required: true
           description: Po ilu sekundach ponowić żądanie
           schema:
             type: integer

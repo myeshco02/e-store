@@ -55,7 +55,7 @@ Repo musi działać bez mise: Docker Compose albo Node ≥ 24 + pnpm z `packageM
 1. **Plan i kontrakt:** najpierw porty (`application/ports`) i wyjątki domenowe (`domain/exceptions`), a dla API między usługami kontrakt w `docs/contracts/`.
 2. **Red:** testy jednostkowe na podstawie scenariuszy Given–When–Then lub tabeli mapowania ACL.
 3. **Green:** minimalny kod produkcyjny, który spełnia testy.
-4. **Weryfikacja:** wszystkie testy, w tym strażnicy z [`fitness-functions.md`](docs/architecture/fitness-functions.md), przechodzą. Czerwony strażnik oznacza poprawkę kodu, nie zmianę reguły.
+4. **Weryfikacja:** wszystkie testy, w tym strażnicy z [`fitness-functions.md`](docs/architecture/fitness-functions.md), przechodzą.
 
 Nie generuj całych modułów w jednym kroku.
 
