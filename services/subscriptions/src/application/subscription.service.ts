@@ -9,6 +9,7 @@ import { type BoxType, Subscription } from '../domain/subscription.js';
 import { SubscriptionCycle } from '../domain/subscription-cycle.js';
 import { ResourceNotFoundError } from './errors.js';
 import type { Clock, SubscriptionRepository } from './ports.js';
+import { type SubscriptionView, toView } from './subscription-view.js';
 
 const WARSAW_MONTH = new Intl.DateTimeFormat('en-US', {
   timeZone: 'Europe/Warsaw',
@@ -22,17 +23,6 @@ export type StartSubscriptionCommand = {
   readonly boxCount: number;
   readonly shippingRound: number;
   readonly address: ShippingAddressFields;
-};
-
-/** Read model "Moja subskrypcja". */
-export type SubscriptionView = {
-  readonly id: string;
-  readonly boxType: BoxType;
-  readonly boxCount: number;
-  readonly shippingRound: number;
-  readonly status: Subscription['status'];
-  readonly plannedChange: string | null;
-  readonly resumeDeadline: string | null;
 };
 
 /** Customer use cases of Subskrypcje: load, call the aggregate, save. */
@@ -91,16 +81,4 @@ export class SubscriptionService {
       Number(parts.find((p) => p.type === type)?.value);
     return SubscriptionCycle.of(part('year'), part('month'));
   }
-}
-
-function toView(subscription: Subscription): SubscriptionView {
-  return {
-    id: subscription.id,
-    boxType: subscription.boxType,
-    boxCount: subscription.boxCount.value,
-    shippingRound: subscription.shippingRound.value,
-    status: subscription.status,
-    plannedChange: subscription.plannedChange?.kind ?? null,
-    resumeDeadline: subscription.resumeDeadline?.toString() ?? null,
-  };
 }
