@@ -35,14 +35,16 @@ Siły:
 
 ## 3. Decyzja
 
-Wybieram **Opcję B** i **kopię kodu wspólnego w każdej usłudze**, ponieważ różnica złożoności między kontekstami jest duża, a typy wspólne są małe i rzadko się zmieniają.
+Wybieram **Opcję B** i **kopię kodu wspólnego w każdej usłudze**, ponieważ różnica złożoności między kontekstami jest duża, a typy wspólne są małe i rzadko się zmieniają. Bogaty model dostają konteksty z niezmiennikami lub cyklem życia, także dwa Supporting (Sprzedaż, Magazyn) i Generic (Płatności); klasyfikacja mówi, co kupić albo uprościć, a nie ile reguł ma model.
 
 Warianty (przypisanie kontekstów jest w [mapie kontekstów](../architecture/context-map.md#konteksty-i-ich-klasyfikacja)):
 
 | Wariant | Konteksty | Wnętrze usługi |
 | --- | --- | --- |
-| Rich Domain Model + Clean Architecture | Subskrypcje, Sprzedaż, Magazyn | Agregaty z niezmiennikami w `domain`; przypadki użycia i porty w `application`. |
-| Transaction Script | Katalog, Wysyłka, Płatności, Dokumenty sprzedaży | Logika w serwisach `application`; `domain` tylko z obiektami wartości, typami i wyjątkami, bez agregatów. Integracje za portami (w Płatnościach Anti-Corruption Layer). |
+| Rich Domain Model + Clean Architecture | Subskrypcje, Sprzedaż, Magazyn, Płatności | Agregaty z niezmiennikami i cyklem życia w `domain`; przypadki użycia i porty w `application`. |
+| Transaction Script | Katalog, Wysyłka, Dokumenty sprzedaży | Logika w serwisach `application`; `domain` z prostymi encjami, obiektami wartości i wyjątkami, bez niezmienników w encjach. |
+
+Integracje z systemami zewnętrznymi (operator płatności, kurier) w obu wariantach idą przez port i Anti-Corruption Layer w `infrastructure`.
 
 W obu wariantach obowiązuje ta sama reguła zależności z [`services/AGENTS.md`](../../services/AGENTS.md).
 

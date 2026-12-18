@@ -27,9 +27,9 @@ Odstępstwa od materiałów:
 - **Lab 1, układ:** jak w przykładzie z materiałów (wiersze według rodzaju karteczek, kolumna to krok), z dwiema zmianami: wiersz „Decyzje” pod hot spotami, bo każdy hot spot ma rozstrzygnięcie, oraz warianty z własną komendą w osobnych kolumnach, żeby nie zgubić ich komend i agregatów.
 - **Lab 2, kontrakt wzorca:** metoda wytwórcza Subskrypcji pokazana jako kontrakt w TypeScript zamiast C# ([ADR-001](../adr/ADR-001-nestjs-typescript-zamiast-dotnet.md)); `Money` w groszach zamiast `decimal` ([ADR-004](../adr/ADR-004-kwoty-pieniezne-w-groszach.md)), silnie typowane identyfikatory jako typy brandowane TypeScriptu zamiast osobnych typów opakowujących `Guid`.
 - **Lab 2, podział plików:** niezmienniki, scenariusze Given–When–Then i wzorzec są w `aggregates-and-invariants.md`, a `stateDiagram-subscription.md` ma diagram z zakazami i odsyła do nich, żeby każda reguła była w jednym miejscu.
-- **Lab 3, Katalog:** mapa obejmuje Katalog, choć nie było go na tablicy Event Storming (zarządzanie ofertą leżało poza zakresem sesji), bo Sprzedaż i Subskrypcje czytają ofertę, a usługa `catalog` istnieje w kodzie.
-- **Lab 3, Anti-Corruption Layer:** sygnatura portu w TypeScript zamiast C#; trzy elementy (port, translator, adapter implementujący port) zamiast czterech klas z przykładu; odrzucenie karty wraca jako wynik `REJECTED`, a nie wyjątek, bo to spodziewany wynik biznesowy (wyjątkiem jest tylko awaria operatora).
-- **Lab 3, mikroarchitektura:** zamiast tego samego szkieletu w każdym kontekście wariant według typu poddomeny, zapisany w [ADR-005](../adr/ADR-005-mikroarchitektura-wedlug-typu-poddomeny.md); Sprzedaż (Supporting) ma bogaty model, bo ma prawdziwe niezmienniki.
+- **Lab 3, Katalog:** mapa obejmuje Katalog spoza tablicy Event Storming (uzasadnienie w [context-map.md](../architecture/context-map.md#konteksty-i-ich-klasyfikacja)).
+- **Lab 3, Anti-Corruption Layer:** sygnatura portu w TypeScript zamiast C#; trzy elementy (port, translator, adapter) zamiast czterech klas z przykładu; odrzucenie karty to wynik `REJECTED`, nie wyjątek ([context-map.md](../architecture/context-map.md#anti-corruption-layer-płatności-i-operator-płatności)).
+- **Lab 3, mikroarchitektura:** wariant według złożoności kontekstu, a nie ten sam szkielet wszędzie; Sprzedaż, Magazyn (Supporting) i Płatności (Generic) mają bogaty model, bo mają niezmienniki lub cykl życia ([ADR-005](../adr/ADR-005-mikroarchitektura-wedlug-typu-poddomeny.md)).
 
 ## Budowa raportu (ANC)
 
