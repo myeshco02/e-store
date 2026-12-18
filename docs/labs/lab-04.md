@@ -34,6 +34,7 @@ Commity Red mają testy przed kodem (moduł jeszcze nie istnieje, brakuje metody
 | Lista, rezygnacja, test kontraktowy adapterów (w pamięci i PostgreSQL) | `740f369` | `dcd556c` |
 | Przełączanie adaptera i idempotentne dane startowe | `399781c` | `74329b9` |
 | Stała kolejność listy (po przeglądzie; w tym samym Red testy kontraktu dla wszystkich stanów agregatu opisują już działające zachowanie, więc czerwony jest tylko test kolejności) | `56a9e82` | `1ef5601` |
+| Start usługi przerwany, gdy baza jest niedostępna (po drugim przeglądzie) | `9fce48c` | `783da0b` |
 
 ### Kryteria odbioru (DoD)
 
