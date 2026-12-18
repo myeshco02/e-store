@@ -41,12 +41,19 @@ paths:
         nie błąd HTTP. Kolejne próby obciążenia (łącznie 3) wykonują same Płatności.
 
 
-        Ponowienia z tym samym `Idempotency-Key` i tą samą treścią: zapisywana jest
-        tylko odpowiedź 201, więc powtórka po niej zwraca stan z chwili zapisu i nie
-        obciąża karty (bieżący stan daje `getPayment`). Po 503, 500 albo utraconej
-        odpowiedzi płatność czeka jako `PENDING`, a ponowienie kończy tę samą próbę
-        obciążenia. Po 400, 404 i 422 `payment_deadline_passed` płatność nie powstaje
-        i klucz pozostaje wolny.
+        Klucz, treść żądania i płatność (z podpiętą kartą) zapisywane są przed
+        obciążeniem, a z odpowiedzi tylko 201. Ponowienie z tym samym
+        `Idempotency-Key` i tą samą treścią działa więc tak: po 201 zwraca stan z
+        chwili zapisu i nie obciąża karty (bieżący stan daje `getPayment`); po 503,
+        500 albo utraconej odpowiedzi płatność czeka jako `PENDING`, a ponowienie
+        kończy tę samą próbę obciążenia. Po 400, 404 i 422
+        `payment_deadline_passed` płatność nie powstaje i klucz pozostaje wolny.
+
+
+        Po terminie `payBy` nie zaczyna się żadne nowe obciążenie. Ponowienie dla
+        istniejącej płatności zwraca wtedy 201 z bieżącym stanem, np. `EXPIRED`.
+        Wynik niepewnej próby Płatności ustalają u operatora same, także bez
+        ponowienia, a wpłatę po terminie zwracają klientowi.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -65,7 +72,7 @@ paths:
                   payBy: '2027-03-09T22:59:59Z'
       responses:
         '201':
-          description: Płatność utworzona, karta obciążona albo odrzucona
+          description: Płatność utworzona; karta obciążona albo odrzucona, a przy ponowieniu po terminie `EXPIRED`
           headers:
             Location:
               required: true
@@ -118,7 +125,7 @@ paths:
                     instance: /api/v1/payments
                     errorCode: order_already_has_payment
         '422':
-          description: Klucz użyty z inną treścią żądania albo termin płatności już minął
+          description: Klucz użyty z inną treścią żądania albo termin minął, zanim powstała płatność
           content:
             application/problem+json:
               schema:

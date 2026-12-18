@@ -37,7 +37,7 @@ Odstępstwa od materiałów:
 - **Lab 4, znaczenie 409 i 422:** we wzorze z materiałów 409 to klucz użyty z inną treścią, a 422 zamówienie już opłacone. U nas 422 to klucz z inną treścią (ponowienie nigdy się nie uda), a 409 konflikt ze stanem po stronie serwera: żądanie w toku albo istniejąca płatność.
 - **Lab 4, `internal sealed` i `public set`:** TypeScript ich nie ma. Zastępują je reguły o imporcie (klasę importuje tylko moduł usługi), o dziedziczeniu i o polach `readonly`. NetArchTest zastępują dependency-cruiser i ts-morph ([ADR-001](../adr/ADR-001-nestjs-typescript-zamiast-dotnet.md)).
 - **Lab 4, kontrakt:** kwota to string dziesiętny, nie liczba ([ADR-004](../adr/ADR-004-kwoty-pieniezne-w-groszach.md)), a `errorCode` ma format `snake_case` bez prefiksu usługi, jak kody `DomainException`.
-- **Lab 4, katalog strażników:** dodatkowa kolumna „Stan” odróżnia reguły działające od zaplanowanych, a `FF-08` pilnuje wyjątków domenowych. `FF-07` uruchamiamy na żądanie, nie w sposób ciągły, bo system nie ma jeszcze telemetrii, a pomiar na współdzielonej maszynie CI jest niestabilny.
+- **Lab 4, katalog strażników:** dodatkowa kolumna „Stan” odróżnia reguły działające od zaplanowanych, a `FF-08` pilnuje wyjątków domenowych. Czas i błędy z `FF-07` mierzymy na żądanie, nie w sposób ciągły, bo system nie ma jeszcze telemetrii, a pomiar na współdzielonej maszynie CI jest niestabilny.
 
 ## Budowa raportu (ANC)
 

@@ -35,7 +35,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # PostgreSQL in Docker through Testcontainers.
-      - run: pnpm -r --if-present test:integration
+      - run: pnpm test:integration
 
   docs-links:
     runs-on: ubuntu-latest
