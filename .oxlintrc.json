@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "overrides": [
+    {
+      "files": ["services/*/src/domain/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@nestjs/*", "@prisma/*", "express", "class-validator", "class-transformer", "rxjs"],
+                "message": "domain has no framework or infrastructure dependencies (services/AGENTS.md)"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

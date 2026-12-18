@@ -8,7 +8,7 @@ Przed zmianą kodu sprawdź specyfikację z mapy dokumentacji w głównym `AGENT
 
 Każdy bounded context to osobna aplikacja Nest w `services/<context>/` ([ADR-003](../docs/adr/ADR-003-monorepo-usluga-na-bounded-context.md)). Warstwy to foldery w `src/`: `domain` ← `application` ← `infrastructure` / `presentation`. Wariant wnętrza usługi (Rich Domain Model albo Transaction Script) wynika z [mapy kontekstów](../docs/architecture/context-map.md#konteksty-i-ich-klasyfikacja) i [ADR-005](../docs/adr/ADR-005-mikroarchitektura-wedlug-typu-poddomeny.md); w Transaction Script logika jest w serwisach `application`, a `domain` ma proste encje, obiekty wartości i wyjątki, bez niezmienników w encjach.
 
-- `domain` nie importuje niczego spoza siebie: zero NestJS, Prismy i innych bibliotek infrastrukturalnych.
+- `domain` nie importuje niczego spoza siebie: zero NestJS, Prismy i innych bibliotek infrastrukturalnych. Pilnuje tego reguła `no-restricted-imports` w [`.oxlintrc.json`](../.oxlintrc.json) (`pnpm lint`); importy między usługami blokuje `rootDir` w `tsconfig.build.json` (`pnpm build`).
 - `application` zależy tylko od `domain`; definiuje porty (repozytoria, porty wyjściowe) jako klasy abstrakcyjne lub tokeny `Symbol`.
 - `infrastructure` implementuje porty (Prisma, ACL); jej klasy nie są eksportowane poza moduł usługi.
 - Bounded contexts nie importują się nawzajem; kod wspólny (`Money`, `DomainException`, typy brandowane) każda usługa ma we własnej kopii ([ADR-005](../docs/adr/ADR-005-mikroarchitektura-wedlug-typu-poddomeny.md)).

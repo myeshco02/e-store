@@ -5,3 +5,21 @@ services:
       dockerfile: services/catalog/Dockerfile
     ports:
       - "3000:3000"
+  subscriptions:
+    build:
+      context: .
+      dockerfile: services/subscriptions/Dockerfile
+    ports:
+      - "3001:3001"
+  payments:
+    build:
+      context: .
+      dockerfile: services/payments/Dockerfile
+    ports:
+      - "3002:3002"
+  inventory:
+    build:
+      context: .
+      dockerfile: services/inventory/Dockerfile
+    ports:
+      - "3003:3003"

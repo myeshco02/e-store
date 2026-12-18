@@ -59,7 +59,9 @@ Autor używa [mise](https://mise.jdx.dev/) (`.mise.toml`), ale nie jest on wymag
 | Usługa | Katalog | Port domyślny | API (Swagger) |
 | --- | --- | --- | --- |
 | Catalog | `services/catalog` | 3000 | <http://localhost:3000/api/docs> |
-| Payments | `services/payments` | – | brak (na razie tylko warstwa aplikacji) |
+| Subscriptions | `services/subscriptions` | 3001 | <http://localhost:3001/api/docs> |
+| Payments | `services/payments` | 3002 | <http://localhost:3002/api/docs> (szkielet) |
+| Inventory | `services/inventory` | 3003 | <http://localhost:3003/api/docs> (szkielet) |
 
 Struktura repozytorium: [ADR-003](docs/adr/ADR-003-monorepo-usluga-na-bounded-context.md).
 
