@@ -223,7 +223,7 @@ Strzałka prowadzi od kontekstu, w którym zachodzi zdarzenie, do kontekstu, kt�
 | Wysyłka | Przesyłka | Mielenie na życzenie, kompletacja, nadanie. Na zewnątrz: Kurier |
 | Dokumenty sprzedaży | Dokument sprzedaży | Paragon albo faktura do opłaconego zamówienia. Osobny kontekst: rządzą nim przepisy podatkowe, nie sprzedaż kawy. |
 
-Niezmienniki agregatów, obiekty wartości i identyfikatory są w [`aggregates-and-invariants.md`](aggregates-and-invariants.md).
+Niezmienniki agregatów, obiekty wartości i identyfikatory są w [`aggregates-and-invariants.md`](aggregates-and-invariants.md), a klasyfikacja kontekstów, wzorce relacji i Anti-Corruption Layer w [`context-map.md`](context-map.md).
 
 ## Słownik języka wszechobecnego
 

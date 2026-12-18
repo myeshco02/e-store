@@ -6,12 +6,12 @@ Przed zmianą kodu sprawdź specyfikację z mapy dokumentacji w głównym `AGENT
 
 ## 1. Reguła zależności (Clean Architecture)
 
-Każdy bounded context to osobna aplikacja Nest w `services/<context>/` ([ADR-003](../docs/adr/ADR-003-monorepo-usluga-na-bounded-context.md)). Warstwy to foldery w `src/`: `domain` ← `application` ← `infrastructure` / `presentation`.
+Każdy bounded context to osobna aplikacja Nest w `services/<context>/` ([ADR-003](../docs/adr/ADR-003-monorepo-usluga-na-bounded-context.md)). Warstwy to foldery w `src/`: `domain` ← `application` ← `infrastructure` / `presentation`. Wariant wnętrza usługi (Rich Domain Model albo Transaction Script) wynika z [mapy kontekstów](../docs/architecture/context-map.md#konteksty-i-ich-klasyfikacja) i [ADR-005](../docs/adr/ADR-005-mikroarchitektura-wedlug-typu-poddomeny.md); w Transaction Script logika jest w serwisach `application`, a `domain` ma tylko obiekty wartości, typy i wyjątki.
 
 - `domain` nie importuje niczego spoza siebie: zero NestJS, Prismy i innych bibliotek infrastrukturalnych.
 - `application` zależy tylko od `domain`; definiuje porty (repozytoria, porty wyjściowe) jako klasy abstrakcyjne lub tokeny `Symbol`.
 - `infrastructure` implementuje porty (Prisma, ACL); jej klasy nie są eksportowane poza moduł usługi.
-- Bounded contexts nie importują się nawzajem.
+- Bounded contexts nie importują się nawzajem; kod wspólny (`Money`, `DomainException`, typy brandowane) każda usługa ma we własnej kopii ([ADR-005](../docs/adr/ADR-005-mikroarchitektura-wedlug-typu-poddomeny.md)).
 
 ## 2. Model domenowy
 
