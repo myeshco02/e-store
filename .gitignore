@@ -26,3 +26,6 @@ coverage/
 
 # Worktrees sesji (lokalizacja aplikacji Claude Code Desktop)
 .claude/worktrees/
+
+# Prisma Client generowany przy buildzie (prisma generate)
+services/*/src/infrastructure/prisma/generated/

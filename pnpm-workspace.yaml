@@ -1,6 +1,14 @@
 packages:
   - services/*
 
-# Telemetry postinstall of swagger-ui-dist; not needed.
 allowBuilds:
+  # Telemetry postinstall of swagger-ui-dist; not needed.
   '@scarf/scarf': false
+  # Prisma CLI downloads its schema engine (migrations).
+  '@prisma/engines': true
+  prisma: true
+  # Optional native speedups of ssh2 (Testcontainers' Docker client); not needed.
+  cpu-features: false
+  ssh2: false
+  # Version-check postinstall; not needed.
+  protobufjs: false
