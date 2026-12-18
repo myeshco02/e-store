@@ -40,7 +40,7 @@ Commity Red mają testy przed kodem (moduł jeszcze nie istnieje albo brakuje me
 | --- | --- | --- |
 | 1. Zależności ORM tylko w infrastrukturze, domena bez pakietów, kontekst i repozytorium niewidoczne na zewnątrz | spełnione (odpowiednikiem) | `domain` nie ma żadnych zależności (reguła lint); `PrismaService` i adaptery żyją w `infrastructure` i są wiązane tylko w module usługi, `presentation` nie może ich importować (reguła lint) |
 | 2. Repozytorium EF Core zarejestrowane jako `Scoped`, odczyty list bez śledzenia, zastępuje implementację słownikową | spełnione (odpowiednikiem) | `PrismaSubscriptionRepository` zamiast `InMemorySubscriptionRepository` przy `PERSISTENCE=postgres`; lista osobnym portem odczytu; singleton zamiast `Scoped` (Odstępstwa) |
-| 3. Idempotentny seeder, min. 2 obiekty, restart nie dubluje | spełnione | `seed_calledTwice_addsNoDuplicates`, `seed_changedSeedSubscription_keepsTheChange`; restart kontenera zostawia 2 wiersze |
+| 3. Idempotentny seeder przez `CreateAsyncScope()`, min. 2 obiekty, restart nie dubluje | spełnione (odpowiednikiem) | `seed_calledTwice_addsNoDuplicates`, `seed_changedSeedSubscription_keepsTheChange`; restart kontenera zostawia 2 wiersze; zakres nie jest potrzebny, bo seeder i klient Prismy są singletonami, a `onApplicationBootstrap` kończy się przed `listen` |
 | 4. Testy domeny i aplikacji bez serwera SQL, `Failed: 0` | spełnione | `pnpm test`: 0 błędów bez bazy danych; testy z bazą tylko w `pnpm test:integration` |
 
 ## 3. Odstępstwa od materiałów
@@ -51,7 +51,8 @@ Commity Red mają testy przed kodem (moduł jeszcze nie istnieje albo brakuje me
 
   Prisma nie śledzi zmian, więc nie ma odpowiednika `.Include()` ani `.AsNoTracking()`. Agregat to jeden wiersz zapisywany w całości, a lista idzie osobnym zapytaniem do widoku.
 - **PostgreSQL zamiast SQL Servera.** Obraz SQL Servera nie ma wersji na procesory ARM i działa tam tylko w emulacji, a PostgreSQL jest pierwszym wyborem w ekosystemie Prismy. Każdy kontekst ma własny schemat bazy, tak jak `inventory` w materiale.
-- **Dostawca w pamięci to drugi adapter portu.** Prisma nie ma odpowiednika `EF Core InMemory`. Rolę tę pełni repozytorium w pamięci z Lab 3, wybierane `PERSISTENCE=in-memory`. Oba adaptery przechodzą ten sam test kontraktowy, więc zachowują się tak samo.
+- **Dostawca w pamięci to drugi adapter portu.** Prisma nie ma odpowiednika `EF Core InMemory`. Rolę tę pełni repozytorium w pamięci z Lab 3, wybierane `PERSISTENCE=in-memory`. Oba adaptery przechodzą ten sam test kontraktowy (wszystkie stany agregatu, kolejność listy), więc zachowują się tak samo. Wariant w pamięci jest domyślny, żeby usługa ruszała bez Dockera i bez konfiguracji. Wariant z bazą (docelowy) włączają Compose i `.env.example`, a usługa przy starcie loguje, który adapter działa.
+- **Konfiguracja w zmiennych środowiskowych zamiast `appsettings.Development.json`.** Sekcjom `Persistence` i `ConnectionStrings` odpowiadają `PERSISTENCE` i `DATABASE_URL`: lokalnie w pliku `.env` (wzór w `.env.example`, sam plik poza Gitem), w Dockerze w `compose.yaml`.
 - **Rezygnacja zamiast usuwania.** Polecenie wymaga operacji usunięcia zasobu. Subskrypcja ma jednak cykl życia ze stanem końcowym `ENDED` ([diagram stanów](../architecture/stateDiagram-subscription.md)), a twarde usunięcie ominęłoby maszynę stanów i skasowało historię. Dlatego „usunięciem” jest komenda „Zrezygnuj z subskrypcji” (`POST /:id/cancel`), która przechodzi przez reguły agregatu. Endpointu `DELETE` nie ma.
 - **Lista osobnym portem odczytu.** Lista nie wychodzi z repozytorium agregatu (`GetAllAsync`), tylko z portu `SubscriptionQueries`, który zwraca widoki prosto z zapytania. To odpowiednik `.AsNoTracking()`, a lista jest zawężona do jednego klienta.
 - **Bez `internal` i `Scoped`.**
@@ -73,8 +74,8 @@ pnpm test:integration   # wymaga Dockera
 
 Wyniki:
 
-- **`pnpm test`:** `subscriptions` ma 83 testy (53 domeny, 9 aplikacji, 21 infrastruktury), `payments` ma 50; 0 błędów.
-- **`pnpm test:integration`:** 5 testów kontraktu na PostgreSQL.
+- **`pnpm test`:** `subscriptions` ma 89 testów (53 domeny, 9 aplikacji, 27 infrastruktury), `payments` ma 50; 0 błędów.
+- **`pnpm test:integration`:** 11 testów kontraktu na PostgreSQL.
 - **Lint:** bez uwag.
 
 API z bazą PostgreSQL:

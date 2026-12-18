@@ -30,6 +30,7 @@ services:
     working_dir: /repo/services/subscriptions
     command: ["pnpm", "exec", "prisma", "migrate", "deploy"]
     environment:
+      CHECKPOINT_DISABLE: "1"
       DATABASE_URL: postgresql://estore:estore@db:5432/estore
     depends_on:
       db:

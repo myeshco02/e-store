@@ -43,6 +43,7 @@ export class PrismaSubscriptionQueries extends SubscriptionQueries {
   async listByCustomer(customerId: CustomerId): Promise<SubscriptionView[]> {
     const rows = await this.prisma.subscription.findMany({
       where: { customerId },
+      orderBy: { id: 'asc' },
       select: {
         id: true,
         boxType: true,
@@ -65,7 +66,7 @@ export class PrismaSubscriptionQueries extends SubscriptionQueries {
   }
 }
 
-/** Same format as SubscriptionCycle.toString(): "2027-06". */
+/** Must match toView (SubscriptionCycle.toString()): "2027-06". */
 function formatCycle(firstDay: Date): string {
   return firstDay.toISOString().slice(0, 7);
 }

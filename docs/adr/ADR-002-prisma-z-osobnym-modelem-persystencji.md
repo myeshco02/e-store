@@ -43,7 +43,7 @@ Wybieram **Opcję A**, ponieważ daje najczystszą granicę między domeną a ba
 
 ### Koszty i ryzyka do zaadresowania (-):
 * **Zapis agregatu z kolekcją** (np. zamówienie z pozycjami) wymaga ręcznej synchronizacji: w jednej transakcji aktualizuję korzeń oraz usuwam, dodaję lub aktualizuję elementy kolekcji.
-* **Optimistic locking** robię ręcznie: kolumna `version` i warunek na nią w `update`. Jeszcze go nie ma: dwie równoległe komendy na tej samej subskrypcji mogą nadpisać swoje zmiany (ostatni zapis wygrywa).
-* **Transakcja obejmująca kilka repozytoriów** (agregat + Outbox) wymaga przekazywania kontekstu transakcji; planuję `@nestjs-cls/transactional` z adapterem Prismy. Wchodzi razem z Outboxem: pierwszy agregat (Subskrypcja) to jeden wiersz zapisywany jednym `upsert`, który sam jest atomowy.
+* **Optimistic locking** robię ręcznie: kolumna `version` i warunek na nią w `update`. *Aktualizacja 2026-12-18:* jeszcze go nie ma: dwie równoległe komendy na tej samej subskrypcji mogą nadpisać swoje zmiany (ostatni zapis wygrywa).
+* **Transakcja obejmująca kilka repozytoriów** (agregat + Outbox) wymaga przekazywania kontekstu transakcji; planuję `@nestjs-cls/transactional` z adapterem Prismy. *Aktualizacja 2026-12-18:* zamiast od pierwszego repozytorium wchodzi razem z Outboxem, bo pierwszy agregat (Subskrypcja) to jeden wiersz zapisywany jednym `upsert`, który sam jest atomowy.
 * **Brak dostawcy w pamięci** (odpowiednika EF Core InMemory): szybkie uruchomienie bez Dockera zapewnia repozytorium in-memory jako drugi adapter tego samego portu, wybierany zmienną `PERSISTENCE`. Oba adaptery przechodzą ten sam test kontraktowy; dla Prismy uruchamia go `pnpm test:integration` na prawdziwej bazie danych w Testcontainers.
 * Mappery to dodatkowy kod, który wymaga własnych testów jednostkowych (odtworzenie agregatu i zapis tam i z powrotem).

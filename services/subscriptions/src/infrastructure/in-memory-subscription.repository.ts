@@ -39,6 +39,7 @@ export class InMemorySubscriptionRepository
   async listByCustomer(customerId: CustomerId): Promise<SubscriptionView[]> {
     return [...this.items.values()]
       .filter((snapshot) => snapshot.customerId === customerId)
+      .sort((a, b) => (a.id < b.id ? -1 : 1))
       .map((snapshot) => toView(Subscription.restore(snapshot)));
   }
 }

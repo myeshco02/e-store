@@ -28,7 +28,7 @@ Prisma z osobnym modelem persystencji ([ADR-002](../docs/adr/ADR-002-prisma-z-os
 - Schemat i migracje w `services/<context>/prisma/`, jeden schemat PostgreSQL na kontekst. Zmiana schematu = nowa migracja z `pnpm exec prisma migrate dev --name <opis>` w katalogu usługi, commitowana razem z kodem; klient Prismy (`src/infrastructure/prisma/generated/`) generuje `pnpm build` i nie trafia do Gita.
 - Mapper (`infrastructure/prisma/*.mapper.ts`) przekłada migawkę agregatu (`toSnapshot()` / `restore()`) na wiersz i z powrotem; domena nie zmienia się pod bazę. Identyfikatory nadaje aplikacja (`nextId()`), nie baza.
 - Porty: repozytorium (zapis, cały agregat) i osobny port odczytu, który zwraca widoki prosto z zapytania, bez odtwarzania agregatów.
-- Każdy port ma adapter Prismy i adapter w pamięci; wybiera je zmienna `PERSISTENCE` (`in-memory` domyślnie albo `postgres` z `DATABASE_URL`) w module usługi. Oba przechodzą wspólny test kontraktowy (`*.contract.ts`).
+- Każdy port persystencji ma adapter Prismy i adapter w pamięci; wybiera je zmienna `PERSISTENCE` (`in-memory` domyślnie albo `postgres` z `DATABASE_URL`) w module usługi. Oba przechodzą wspólny test kontraktowy (`*.contract.ts`).
 - `presentation` używa portów z `application`, nigdy adapterów; pilnuje tego `no-restricted-imports` w [`.oxlintrc.json`](../.oxlintrc.json) (`pnpm lint`).
 - Dane startowe: provider w `infrastructure/seed/`, rejestrowany tylko przy `NODE_ENV=development`; zapisuje przez port i metody domenowe i dodaje tylko brakujące rekordy (stałe identyfikatory).
 

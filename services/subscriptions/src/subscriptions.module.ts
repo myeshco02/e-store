@@ -1,4 +1,4 @@
-import { type DynamicModule, Module } from '@nestjs/common';
+import { type DynamicModule, Logger, Module } from '@nestjs/common';
 import { Clock, SubscriptionRepository } from './application/ports.js';
 import { SubscriptionService } from './application/subscription.service.js';
 import { BoxCountLimit } from './domain/box-count.js';
@@ -16,11 +16,15 @@ type Env = Record<string, string | undefined>;
 @Module({})
 export class SubscriptionsModule {
   static register(env: Env): DynamicModule {
+    const persistence = readPersistence(env);
+    new Logger(SubscriptionsModule.name).log(
+      `Persistence: ${persistence.kind}`,
+    );
     return {
       module: SubscriptionsModule,
       controllers: [SubscriptionsController],
       providers: [
-        ...persistenceProviders(readPersistence(env)),
+        ...persistenceProviders(persistence),
         { provide: Clock, useClass: SystemClock },
         {
           provide: SubscriptionService,

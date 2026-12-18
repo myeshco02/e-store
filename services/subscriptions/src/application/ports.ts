@@ -13,6 +13,7 @@ export abstract class SubscriptionRepository {
 
 /** Read side: views straight from storage, without rebuilding aggregates. */
 export abstract class SubscriptionQueries {
+  /** Ordered by id, so every adapter returns the same order. */
   abstract listByCustomer(customerId: CustomerId): Promise<SubscriptionView[]>;
 }
 

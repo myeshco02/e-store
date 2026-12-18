@@ -2,3 +2,5 @@
 **/dist
 **/coverage
 .git
+**/.env
+**/src/infrastructure/prisma/generated
