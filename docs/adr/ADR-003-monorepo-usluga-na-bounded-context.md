@@ -56,4 +56,4 @@ Narzędzia wspólne (TypeScript, Vitest, oxlint, Prettier) są zależnościami k
 
 ### Koszty i ryzyka do zaadresowania (-):
 * Dopóki nie ma testów architektury, nic nie blokuje importu z `infrastructure` w `domain`; testy architektury trzeba dodać, zanim powstanie warstwa `infrastructure`.
-* Kod współdzielony między usługami (np. bazowy `DomainException`) wymaga decyzji: kopia w każdej usłudze albo osobna paczka `packages/`; do ustalenia przy drugiej usłudze.
+* Kod współdzielony między usługami (np. bazowy `DomainException`) wymaga decyzji: kopia w każdej usłudze albo osobna paczka `packages/`; rozstrzygnięte w [ADR-005](ADR-005-mikroarchitektura-wedlug-typu-poddomeny.md) (kopia w każdej usłudze).

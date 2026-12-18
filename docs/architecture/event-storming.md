@@ -99,7 +99,7 @@ Jeden wiersz to jeden krok, w kolejności z tablicy. Pogrubione zdarzenie jest p
 | Kontekst | Model odczytu | Aktor | Komenda | Agregat | Zdarzenie | Warianty | System zewnętrzny |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Płatności | Moja karta | Klient | Podepnij kartę | Podpięta karta | Podpięto kartę |  | Operator płatności |
-| Subskrypcje | Rodzaje pakietów, ceny i najbliższe tury | Klient | Załóż subskrypcję | Subskrypcja | **Założono subskrypcję** |  |  |
+| Subskrypcje | Pakiety, ceny i tury | Klient | Załóż subskrypcję | Subskrypcja | **Założono subskrypcję** |  |  |
 | Subskrypcje | Moja subskrypcja | Klient | Zmień liczbę pakietów | Subskrypcja |  | Zmieniono liczbę pakietów |  |
 | Subskrypcje | Moja subskrypcja | Klient | Wstrzymaj subskrypcję | Subskrypcja |  | Wstrzymano subskrypcję |  |
 | Subskrypcje | Moja subskrypcja | Klient | Zrezygnuj z subskrypcji | Subskrypcja |  | Zakończono subskrypcję |  |
@@ -223,7 +223,7 @@ Strzałka prowadzi od kontekstu, w którym zachodzi zdarzenie, do kontekstu, kt�
 | Wysyłka | Przesyłka | Mielenie na życzenie, kompletacja, nadanie. Na zewnątrz: Kurier |
 | Dokumenty sprzedaży | Dokument sprzedaży | Paragon albo faktura do opłaconego zamówienia. Osobny kontekst: rządzą nim przepisy podatkowe, nie sprzedaż kawy. |
 
-Niezmienniki agregatów, obiekty wartości i identyfikatory są w [`aggregates-and-invariants.md`](aggregates-and-invariants.md).
+Niezmienniki agregatów, obiekty wartości i identyfikatory są w [`aggregates-and-invariants.md`](aggregates-and-invariants.md), a klasyfikacja kontekstów, wzorce relacji i Anti-Corruption Layer w [`context-map.md`](context-map.md).
 
 ## Słownik języka wszechobecnego
 

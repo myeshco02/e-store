@@ -21,7 +21,8 @@ Każdy jest niemutowalny: pola tylko do odczytu, fabryka odrzuca złe dane, a op
 Typy brandowane jak w [`ids.ts`](../../services/catalog/src/domain/ids.ts); nowe identyfikatory na `string` (UUID). Kompilator nie pozwoli podać `CustomerId` tam, gdzie oczekiwany jest `SubscriptionId`.
 
 - Subskrypcje: `SubscriptionId`, `ShippingRoundId`
-- Sprzedaż: `CoffeeId` (Kawa; w obecnym kodzie katalogu `ProductId`), `CartId`, `OrderId`
+- Katalog: `CoffeeId` (Kawa; w obecnym kodzie katalogu `ProductId`)
+- Sprzedaż: `CartId`, `OrderId`
 - Płatności: `CardMandateId`, `PaymentId`
 - Magazyn: `StockItemId`, `BatchId` (tylko wewnątrz Stanu kawy)
 - Wysyłka: `ShipmentId`

@@ -19,6 +19,7 @@ Wynikiem laba AA jest artefakt w `docs/architecture/` (miejsca według [`docs/AG
 | --- | --- | --- | --- |
 | 1 | Event Storming: sprzedaż kawy | [event-storming.md](../architecture/event-storming.md) | [`aa-lab-01`](https://github.com/myeshco02/e-store/tree/aa-lab-01) |
 | 2 | Agregaty, niezmienniki i maszyna stanów Subskrypcji | [aggregates-and-invariants.md](../architecture/aggregates-and-invariants.md), [stateDiagram-subscription.md](../architecture/stateDiagram-subscription.md) | [`aa-lab-02`](https://github.com/myeshco02/e-store/tree/aa-lab-02) |
+| 3 | Poddomeny, mapa kontekstów i Anti-Corruption Layer | [context-map.md](../architecture/context-map.md), [ADR-005](../adr/ADR-005-mikroarchitektura-wedlug-typu-poddomeny.md) | – |
 
 Odstępstwa od materiałów:
 
@@ -26,6 +27,9 @@ Odstępstwa od materiałów:
 - **Lab 1, układ:** jak w przykładzie z materiałów (wiersze według rodzaju karteczek, kolumna to krok), z dwiema zmianami: wiersz „Decyzje” pod hot spotami, bo każdy hot spot ma rozstrzygnięcie, oraz warianty z własną komendą w osobnych kolumnach, żeby nie zgubić ich komend i agregatów.
 - **Lab 2, kontrakt wzorca:** metoda wytwórcza Subskrypcji pokazana jako kontrakt w TypeScript zamiast C# ([ADR-001](../adr/ADR-001-nestjs-typescript-zamiast-dotnet.md)); `Money` w groszach zamiast `decimal` ([ADR-004](../adr/ADR-004-kwoty-pieniezne-w-groszach.md)), silnie typowane identyfikatory jako typy brandowane TypeScriptu zamiast osobnych typów opakowujących `Guid`.
 - **Lab 2, podział plików:** niezmienniki, scenariusze Given–When–Then i wzorzec są w `aggregates-and-invariants.md`, a `stateDiagram-subscription.md` ma diagram z zakazami i odsyła do nich, żeby każda reguła była w jednym miejscu.
+- **Lab 3, Katalog:** mapa obejmuje Katalog spoza tablicy Event Storming (uzasadnienie w [context-map.md](../architecture/context-map.md#konteksty-i-ich-klasyfikacja)).
+- **Lab 3, Anti-Corruption Layer:** sygnatura portu w TypeScript zamiast C#; trzy elementy (port, translator, adapter) zamiast czterech klas z przykładu; odrzucenie karty to wynik `REJECTED`, nie wyjątek ([context-map.md](../architecture/context-map.md#anti-corruption-layer-płatności-i-operator-płatności)).
+- **Lab 3, mikroarchitektura:** wariant według złożoności kontekstu, a nie ten sam szkielet wszędzie; Sprzedaż, Magazyn (Supporting) i Płatności (Generic) mają bogaty model, bo mają niezmienniki lub cykl życia ([ADR-005](../adr/ADR-005-mikroarchitektura-wedlug-typu-poddomeny.md)).
 
 ## Budowa raportu (ANC)
 
