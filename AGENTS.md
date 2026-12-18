@@ -31,7 +31,8 @@ Celem jest dobrze zaprojektowany i dobrze napisany system: poprawna architektura
 - `docs/architecture/aggregates-and-invariants.md` – value objects, silnie typowane ID, niezmienniki, scenariusze Given–When–Then, wzorce w domenie (nazwy według słownika z `event-storming.md`).
 - `docs/architecture/stateDiagram-*.md` – maszyny stanów agregatów i operacje zakazane w danych stanach.
 - `docs/architecture/context-map.md` – bounded contexts, relacje i specyfikacja ACL.
-- `docs/contracts/openapi-*.yaml` – kontrakty HTTP usług.
+- `docs/architecture/fitness-functions.md` – strażnicy architektury `FF-*`: predykaty, z których powstają testy architektury i kontraktu.
+- `docs/contracts/openapi-*.yaml` – kontrakty HTTP usług; zmiany według [ADR-006](docs/adr/ADR-006-wersjonowanie-api.md).
 
 ## 2. Komendy budowania i weryfikacji
 
@@ -40,7 +41,7 @@ Celem jest dobrze zaprojektowany i dobrze napisany system: poprawna architektura
 - `pnpm build` – kompilacja wszystkich usług
 - `pnpm test` – testy jednostkowe wszystkich usług (bez bazy danych)
 - `pnpm test:integration` – testy z bazą danych w Testcontainers (wymaga Dockera; osobne zadanie w CI)
-- `pnpm lint` – oxlint
+- `pnpm lint` – oxlint oraz lint kontraktów OpenAPI (Redocly)
 - linki w dokumentacji: zadanie `docs-links` w CI, komenda lokalna w [`docs/AGENTS.md`](docs/AGENTS.md)
 
 W jednej usłudze: `pnpm --filter @e-store/<context> <skrypt>`.
@@ -51,10 +52,10 @@ Repo musi działać bez mise: Docker Compose albo Node ≥ 24 + pnpm z `packageM
 
 ## 3. Protokół pracy (Plan → Red → Green)
 
-1. **Plan i kontrakt:** najpierw porty (`application/ports`) i wyjątki domenowe (`domain/exceptions`).
+1. **Plan i kontrakt:** najpierw porty (`application/ports`) i wyjątki domenowe (`domain/exceptions`), a dla API między usługami kontrakt w `docs/contracts/`.
 2. **Red:** testy jednostkowe na podstawie scenariuszy Given–When–Then lub tabeli mapowania ACL.
 3. **Green:** minimalny kod produkcyjny, który spełnia testy.
-4. **Weryfikacja:** wszystkie testy, w tym testy architektury, przechodzą.
+4. **Weryfikacja:** wszystkie testy, w tym strażnicy z [`fitness-functions.md`](docs/architecture/fitness-functions.md), przechodzą. Czerwony strażnik oznacza poprawkę kodu, nie zmianę reguły.
 
 Nie generuj całych modułów w jednym kroku.
 

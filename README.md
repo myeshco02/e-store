@@ -61,7 +61,7 @@ Autor używa [mise](https://mise.jdx.dev/) (`.mise.toml`), ale nie jest on wymag
 | `pnpm build` | kompilacja wszystkich usług |
 | `pnpm test` | testy jednostkowe (bez bazy danych) |
 | `pnpm test:integration` | testy z PostgreSQL w Testcontainers (wymaga Dockera) |
-| `pnpm lint` | lint (oxlint) |
+| `pnpm lint` | lint kodu (oxlint) i kontraktów OpenAPI (Redocly) |
 | `pnpm --filter @e-store/<usługa> <skrypt>` | skrypt w jednej usłudze |
 
 ## Usługi
@@ -82,7 +82,7 @@ Struktura repozytorium: [ADR-003](docs/adr/ADR-003-monorepo-usluga-na-bounded-co
 | [`docs/vision.md`](docs/vision.md) | wizja produktu: co sprzedajemy, komu, wyróżnik, zakres |
 | [`docs/labs/`](docs/labs/) | raporty z laboratoriów: wymagania, realizacja, weryfikacja |
 | [`docs/adr/`](docs/adr/) | decyzje architektoniczne (ADR) |
-| `docs/architecture/` | model domeny, maszyny stanów, mapa kontekstów, polityki odporności |
+| `docs/architecture/` | model domeny, maszyny stanów, mapa kontekstów, strażnicy architektury, polityki odporności |
 | `docs/contracts/` | kontrakty OpenAPI usług |
 | [`AGENTS.md`](AGENTS.md) | zasady pracy dla agentów AI (indeks; szczegóły w `services/AGENTS.md` i `docs/AGENTS.md`) |
 | [`.claude/skills/`](.claude/skills/) | procedury dla agentów AI ładowane na żądanie (skille); `.github/copilot-instructions.md` odsyła do `AGENTS.md` |
