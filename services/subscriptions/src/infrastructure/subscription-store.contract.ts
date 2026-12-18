@@ -37,9 +37,17 @@ const start = (id: SubscriptionId, customerId = ANNA, boxCount = 2) =>
 
 /** Every state and optional field the mapper must keep. */
 const states: [string, Partial<SubscriptionSnapshot>][] = [
-  ['active', {}],
+  ['Active', {}],
   [
-    'paused after payment failure',
+    'PausedByCustomer',
+    {
+      status: 'PAUSED',
+      pauseReason: 'CUSTOMER',
+      resumeDeadline: { year: 2027, month: 3 },
+    },
+  ],
+  [
+    'PausedAfterPaymentFailure',
     {
       status: 'PAUSED',
       pauseReason: 'PAYMENT_FAILURE',
@@ -48,7 +56,7 @@ const states: [string, Partial<SubscriptionSnapshot>][] = [
     },
   ],
   [
-    'in progress with planned box count',
+    'InProgressWithPlannedBoxCount',
     {
       boxType: 'FILTER',
       status: 'IN_PROGRESS',
@@ -58,7 +66,7 @@ const states: [string, Partial<SubscriptionSnapshot>][] = [
     },
   ],
   [
-    'in progress with planned pause',
+    'InProgressWithPlannedPause',
     {
       status: 'IN_PROGRESS',
       realizationCycle: { year: 2027, month: 1 },
@@ -66,14 +74,14 @@ const states: [string, Partial<SubscriptionSnapshot>][] = [
     },
   ],
   [
-    'in progress with planned cancellation',
+    'InProgressWithPlannedCancellation',
     {
       status: 'IN_PROGRESS',
       realizationCycle: { year: 2027, month: 1 },
       plannedChange: { kind: 'CANCELLATION' },
     },
   ],
-  ['ended', { status: 'ENDED', lastShippedCycle: { year: 2026, month: 12 } }],
+  ['Ended', { status: 'ENDED', lastShippedCycle: { year: 2026, month: 12 } }],
 ];
 
 /**
@@ -98,7 +106,7 @@ export function describeSubscriptionStore(
       expect(found).toBeNull();
     });
 
-    it.each(states)('findById_saved_%s_returnsSameState', async (_, state) => {
+    it.each(states)('findById_saved%s_returnsSameState', async (_, state) => {
       const id = await store.repository.nextId();
       const snapshot = { ...start(id).toSnapshot(), ...state };
       await store.repository.save(Subscription.restore(snapshot));
