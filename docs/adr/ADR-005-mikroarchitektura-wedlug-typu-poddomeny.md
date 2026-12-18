@@ -1,4 +1,4 @@
-# ADR-005: Mikroarchitektura usługi według typu poddomeny, bez wspólnego jądra
+# ADR-005: Mikroarchitektura usługi według złożoności kontekstu, bez wspólnego jądra
 
 * **Status:** Accepted
 * **Data:** 2026-12-18
@@ -21,7 +21,7 @@ Siły:
    * Zalety: jeden szablon, zero decyzji przy nowej usłudze.
    * Wady: w kontekstach bez niezmienników agregaty tylko przepisują dane; więcej kodu bez korzyści.
 
-2. **Opcja B: wariant według typu poddomeny.** Rich Domain Model + Clean Architecture tam, gdzie są niezmienniki; Transaction Script w kontekstach prostych.
+2. **Opcja B: wariant według złożoności kontekstu.** Rich Domain Model + Clean Architecture tam, gdzie są niezmienniki; Transaction Script w kontekstach prostych.
    * Zalety: kod odpowiada złożoności; rdzeń dostaje pełną ochronę reguł.
    * Wady: dwa warianty do znania; kontekst, który urośnie, trzeba świadomie przenieść na bogaty model.
 
@@ -35,13 +35,13 @@ Siły:
 
 ## 3. Decyzja
 
-Wybieram **Opcję B** i **kopię kodu wspólnego w każdej usłudze**, ponieważ różnica złożoności między kontekstami jest duża, a typy wspólne są małe i rzadko się zmieniają. Bogaty model dostają konteksty z niezmiennikami lub cyklem życia, także dwa Supporting (Sprzedaż, Magazyn) i Generic (Płatności); klasyfikacja mówi, co kupić albo uprościć, a nie ile reguł ma model.
+Wybieram **Opcję B** i **kopię kodu wspólnego w każdej usłudze**, ponieważ różnica złożoności między kontekstami jest duża, a typy wspólne są małe i rzadko się zmieniają. Bogaty model dostają konteksty z niezmiennikami albo z rozgałęzionym cyklem życia z limitami czasu i ponowieniami (liniowe kroki, jak w Wysyłce, tego nie wymagają), także dwa Supporting (Sprzedaż, Magazyn) i Generic (Płatności); klasyfikacja mówi, co kupić albo uprościć, a nie ile reguł ma model.
 
 Warianty (przypisanie kontekstów jest w [mapie kontekstów](../architecture/context-map.md#konteksty-i-ich-klasyfikacja)):
 
 | Wariant | Konteksty | Wnętrze usługi |
 | --- | --- | --- |
-| Rich Domain Model + Clean Architecture | Subskrypcje, Sprzedaż, Magazyn, Płatności | Agregaty z niezmiennikami i cyklem życia w `domain`; przypadki użycia i porty w `application`. |
+| Rich Domain Model + Clean Architecture | Subskrypcje, Sprzedaż, Magazyn, Płatności | Agregaty z niezmiennikami i rozgałęzionym cyklem życia w `domain`; przypadki użycia i porty w `application`. |
 | Transaction Script | Katalog, Wysyłka, Dokumenty sprzedaży | Logika w serwisach `application`; `domain` z prostymi encjami, obiektami wartości i wyjątkami, bez niezmienników w encjach. |
 
 Integracje z systemami zewnętrznymi (operator płatności, kurier) w obu wariantach idą przez port i Anti-Corruption Layer w `infrastructure`.
