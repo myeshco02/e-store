@@ -87,7 +87,9 @@ export function describeSubscriptionStore(
       const annas = start(await store.repository.nextId(), ANNA, 3);
       annas.pause(SubscriptionCycle.of(2027, 3));
       await store.repository.save(annas);
-      await store.repository.save(start(await store.repository.nextId(), PIOTR));
+      await store.repository.save(
+        start(await store.repository.nextId(), PIOTR),
+      );
 
       const views = await store.queries.listByCustomer(ANNA);
 

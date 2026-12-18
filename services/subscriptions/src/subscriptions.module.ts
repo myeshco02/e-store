@@ -1,26 +1,46 @@
-import { Module } from '@nestjs/common';
+import { type DynamicModule, Module } from '@nestjs/common';
 import { Clock, SubscriptionRepository } from './application/ports.js';
 import { SubscriptionService } from './application/subscription.service.js';
 import { BoxCountLimit } from './domain/box-count.js';
-import { InMemorySubscriptionRepository } from './infrastructure/in-memory-subscription.repository.js';
+import {
+  persistenceProviders,
+  readPersistence,
+} from './infrastructure/persistence.js';
+import { SubscriptionSeeder } from './infrastructure/seed/subscription.seeder.js';
 import { SystemClock } from './infrastructure/system-clock.js';
 import { SubscriptionsController } from './presentation/subscriptions.controller.js';
 
-@Module({
-  controllers: [SubscriptionsController],
-  providers: [
-    // Singleton: in-memory data must survive between requests.
-    {
-      provide: SubscriptionRepository,
-      useClass: InMemorySubscriptionRepository,
-    },
-    { provide: Clock, useClass: SystemClock },
-    {
-      provide: SubscriptionService,
-      useFactory: (subscriptions: SubscriptionRepository, clock: Clock) =>
-        new SubscriptionService(subscriptions, clock, BoxCountLimit.DEFAULT),
-      inject: [SubscriptionRepository, Clock],
-    },
-  ],
-})
-export class SubscriptionsModule {}
+type Env = Record<string, string | undefined>;
+
+/** Composition root of Subskrypcje: adapters are chosen from the environment. */
+@Module({})
+export class SubscriptionsModule {
+  static register(env: Env): DynamicModule {
+    return {
+      module: SubscriptionsModule,
+      controllers: [SubscriptionsController],
+      providers: [
+        ...persistenceProviders(readPersistence(env)),
+        { provide: Clock, useClass: SystemClock },
+        {
+          provide: SubscriptionService,
+          useFactory: (subscriptions: SubscriptionRepository, clock: Clock) =>
+            new SubscriptionService(
+              subscriptions,
+              clock,
+              BoxCountLimit.DEFAULT,
+            ),
+          inject: [SubscriptionRepository, Clock],
+        },
+        ...(env.NODE_ENV === 'development' ? [seeder] : []),
+      ],
+    };
+  }
+}
+
+const seeder = {
+  provide: SubscriptionSeeder,
+  useFactory: (subscriptions: SubscriptionRepository) =>
+    new SubscriptionSeeder(subscriptions),
+  inject: [SubscriptionRepository],
+};

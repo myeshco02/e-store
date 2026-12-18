@@ -10,12 +10,10 @@ describe('SubscriptionSeeder', () => {
     await new SubscriptionSeeder(store).seed();
 
     const views = await store.listByCustomer(SEED.customerId);
-    expect(views.map((view) => [view.id, view.status, view.boxCount])).toEqual(
-      [
-        [SEED.readySubscriptionId, 'ACTIVE', 2],
-        [SEED.atLimitSubscriptionId, 'ACTIVE', 10],
-      ],
-    );
+    expect(views.map((view) => [view.id, view.status, view.boxCount])).toEqual([
+      [SEED.readySubscriptionId, 'ACTIVE', 2],
+      [SEED.atLimitSubscriptionId, 'ACTIVE', 10],
+    ]);
   });
 
   it('seed_calledTwice_addsNoDuplicates', async () => {

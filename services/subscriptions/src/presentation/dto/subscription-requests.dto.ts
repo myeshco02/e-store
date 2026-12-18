@@ -86,3 +86,9 @@ export class SubscriptionResponse {
   /** Cycle (YYYY-MM) whose change close ends a pause. @example null */
   resumeDeadline: string | null;
 }
+
+export class ListSubscriptionsQuery {
+  /** @example "00000000-0000-4000-8000-0000000000c1" */
+  @IsUUID()
+  customerId: string;
+}

@@ -56,6 +56,27 @@
           }
         ]
       }
+    },
+    {
+      "files": [
+        "services/*/src/presentation/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@prisma/*",
+                  "**/infrastructure/**"
+                ],
+                "message": "presentation uses application ports; adapters are wired in the service module (services/AGENTS.md)"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "ignorePatterns": [
