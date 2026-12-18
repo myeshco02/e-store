@@ -34,12 +34,17 @@ describe('BoxCount', () => {
     expect(two.value).toBe(2);
   });
 
-  it('exceeds_countAboveLimit_returnsTrue', () => {
+  it.each([
+    [11, true],
+    [10, false],
+  ])('exceeds_count%sWithLimitTen_returns%s', (value, expected) => {
     // Arrange
     const limit = BoxCountLimit.of(10);
 
-    // Act & Assert
-    expect(BoxCount.of(11).exceeds(limit)).toBe(true);
-    expect(BoxCount.of(10).exceeds(limit)).toBe(false);
+    // Act
+    const exceeds = BoxCount.of(value).exceeds(limit);
+
+    // Assert
+    expect(exceeds).toBe(expected);
   });
 });

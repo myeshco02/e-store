@@ -29,9 +29,9 @@ const start = (boxes = 2) =>
     }),
   });
 
-const inFulfillment = (cycle = MARCH) => {
+const inRealization = (cycle = MARCH) => {
   const subscription = start();
-  subscription.startFulfillment(cycle);
+  subscription.startRealization(cycle);
   subscription.pullEvents();
   return subscription;
 };
@@ -100,7 +100,7 @@ describe('Subscription', () => {
     ['cancel', (s: Subscription) => s.cancel()],
   ])('%s_inProgress_throwsOperationNotAllowed', (operation, act) => {
     // Arrange
-    const subscription = inFulfillment();
+    const subscription = inRealization();
 
     // Act & Assert
     expect(() => act(subscription)).toThrow(
@@ -111,16 +111,17 @@ describe('Subscription', () => {
       }),
     );
     expect(subscription.status).toBe('IN_PROGRESS');
+    expect(subscription.pullEvents()).toEqual([]);
   });
 
   // GWT-01
-  it('finishFulfillment_withPlannedPause_pausesUntilJulyCycle', () => {
+  it('finishRealization_withPlannedPause_pausesUntilJulyCycle', () => {
     // Arrange
-    const subscription = inFulfillment(MARCH);
+    const subscription = inRealization(MARCH);
     subscription.planPause();
 
     // Act
-    subscription.finishFulfillment();
+    subscription.finishRealization();
 
     // Assert
     expect(subscription.status).toBe('PAUSED');
@@ -135,40 +136,75 @@ describe('Subscription', () => {
     });
   });
 
-  it('finishFulfillment_newPlanReplacesOld_appliesLatestPlan', () => {
+  it('finishRealization_newPlanReplacesOld_appliesLatestPlan', () => {
     // Arrange
-    const subscription = inFulfillment();
+    const subscription = inRealization();
     subscription.planBoxCountChange(BoxCount.of(4), LIMIT);
     subscription.planCancellation();
 
     // Act
-    subscription.finishFulfillment();
+    subscription.finishRealization();
 
     // Assert
     expect(subscription.status).toBe('ENDED');
     expect(subscription.boxCount.value).toBe(2);
   });
 
-  it('cancelPlannedChange_beforeShipment_returnsToActive', () => {
+  it('cancelPlannedChange_plannedPause_clearsPlan', () => {
     // Arrange
-    const subscription = inFulfillment();
+    const subscription = inRealization();
     subscription.planPause();
 
     // Act
     subscription.cancelPlannedChange();
-    subscription.finishFulfillment();
+
+    // Assert
+    expect(subscription.plannedChange).toBeNull();
+  });
+
+  it('finishRealization_noPlan_returnsToActive', () => {
+    // Arrange
+    const subscription = inRealization();
+
+    // Act
+    subscription.finishRealization();
 
     // Assert
     expect(subscription.status).toBe('ACTIVE');
   });
 
-  it('startFulfillment_cycleAlreadyShipped_throwsCycleAlreadyShipped', () => {
+  it('finishRealization_plannedBoxCount_appliesNewCount', () => {
     // Arrange
-    const subscription = inFulfillment(MARCH);
-    subscription.finishFulfillment();
+    const subscription = inRealization();
+    subscription.planBoxCountChange(BoxCount.of(4), LIMIT);
 
     // Act
-    const act = () => subscription.startFulfillment(MARCH);
+    subscription.finishRealization();
+
+    // Assert
+    expect(subscription.status).toBe('ACTIVE');
+    expect(subscription.boxCount.value).toBe(4);
+  });
+
+  it('planBoxCountChange_aboveLimit_throwsBoxCountLimitExceeded', () => {
+    // Arrange
+    const subscription = inRealization();
+
+    // Act
+    const act = () => subscription.planBoxCountChange(BoxCount.of(11), LIMIT);
+
+    // Assert
+    expect(act).toThrow(BoxCountLimitExceededException);
+    expect(subscription.plannedChange).toBeNull();
+  });
+
+  it('startRealization_cycleAlreadyShipped_throwsCycleAlreadyShipped', () => {
+    // Arrange
+    const subscription = inRealization(MARCH);
+    subscription.finishRealization();
+
+    // Act
+    const act = () => subscription.startRealization(MARCH);
 
     // Assert
     expect(act).toThrow(CycleAlreadyShippedException);
@@ -178,7 +214,7 @@ describe('Subscription', () => {
   // GWT-02
   it('resume_afterPaymentFailureWithWorkingCard_isActive', () => {
     // Arrange
-    const subscription = inFulfillment(MARCH);
+    const subscription = inRealization(MARCH);
     subscription.recordPaymentFailure();
 
     // Act
@@ -188,11 +224,15 @@ describe('Subscription', () => {
     expect(subscription.status).toBe('ACTIVE');
     expect(subscription.pauseReason).toBeNull();
     expect(subscription.resumeDeadline).toBeNull();
+    expect(subscription.pullEvents()).toContainEqual({
+      type: 'SubscriptionResumed',
+      subscriptionId: 'sub-1',
+    });
   });
 
   it('resume_afterPaymentFailureWithoutWorkingCard_throwsWorkingCardRequired', () => {
     // Arrange
-    const subscription = inFulfillment(MARCH);
+    const subscription = inRealization(MARCH);
     subscription.recordPaymentFailure();
 
     // Act
@@ -200,12 +240,18 @@ describe('Subscription', () => {
 
     // Assert
     expect(act).toThrow(WorkingCardRequiredException);
+    expect(act).toThrow(
+      expect.objectContaining({
+        code: 'working_card_required',
+        subscriptionId: 'sub-1',
+      }),
+    );
     expect(subscription.status).toBe('PAUSED');
   });
 
   it('recordPaymentFailure_unpaidMarch_pausesUntilJune', () => {
     // Arrange
-    const subscription = inFulfillment(MARCH);
+    const subscription = inRealization(MARCH);
 
     // Act
     subscription.recordPaymentFailure();
@@ -219,7 +265,7 @@ describe('Subscription', () => {
 
   it('recordPaymentFailure_withPlannedCancellation_ends', () => {
     // Arrange
-    const subscription = inFulfillment();
+    const subscription = inRealization();
     subscription.planCancellation();
 
     // Act
@@ -229,19 +275,97 @@ describe('Subscription', () => {
     expect(subscription.status).toBe('ENDED');
   });
 
-  it('endAfterResumeDeadline_onlyAtDeadlineCycle_ends', () => {
+  it('endAfterResumeDeadline_beforeDeadlineCycle_staysPaused', () => {
     // Arrange
     const subscription = start();
     subscription.pause(MARCH);
 
     // Act
     subscription.endAfterResumeDeadline(SubscriptionCycle.of(2027, 5));
-    const statusBeforeDeadline = subscription.status;
+
+    // Assert
+    expect(subscription.status).toBe('PAUSED');
+  });
+
+  it('endAfterResumeDeadline_deadlineCycle_ends', () => {
+    // Arrange
+    const subscription = start();
+    subscription.pause(MARCH);
+
+    // Act
     subscription.endAfterResumeDeadline(SubscriptionCycle.of(2027, 6));
 
     // Assert
-    expect(statusBeforeDeadline).toBe('PAUSED');
     expect(subscription.status).toBe('ENDED');
+  });
+
+  it('recordPaymentFailure_withPlannedPause_dropsPlan', () => {
+    // Arrange
+    const subscription = inRealization();
+    subscription.planPause();
+
+    // Act
+    subscription.recordPaymentFailure();
+
+    // Assert
+    expect(subscription.pauseReason).toBe('PAYMENT_FAILURE');
+    expect(subscription.plannedChange).toBeNull();
+  });
+
+  it('resume_pausedByCustomerWithoutWorkingCard_isActive', () => {
+    // Arrange
+    const subscription = start();
+    subscription.pause(MARCH);
+
+    // Act
+    subscription.resume({ cardWorking: false });
+
+    // Assert
+    expect(subscription.status).toBe('ACTIVE');
+  });
+
+  it('cancel_paused_ends', () => {
+    // Arrange
+    const subscription = start();
+    subscription.pause(MARCH);
+
+    // Act
+    subscription.cancel();
+
+    // Assert
+    expect(subscription.status).toBe('ENDED');
+  });
+
+  // Forbidden operations from the state diagram notes (INV-02).
+  it.each([
+    ['ACTIVE', 'planPause', (s: Subscription) => s.planPause()],
+    [
+      'ACTIVE',
+      'cancelPlannedChange',
+      (s: Subscription) => s.cancelPlannedChange(),
+    ],
+    [
+      'PAUSED',
+      'changeBoxCount',
+      (s: Subscription) => s.changeBoxCount(BoxCount.of(3), LIMIT),
+    ],
+    ['PAUSED', 'pause', (s: Subscription) => s.pause(MARCH)],
+    ['PAUSED', 'planCancellation', (s: Subscription) => s.planCancellation()],
+    ['ENDED', 'resume', (s: Subscription) => s.resume({ cardWorking: true })],
+  ] as const)('%s_%s_throwsOperationNotAllowed', (status, operation, act) => {
+    // Arrange
+    const subscription = start();
+    if (status === 'PAUSED') subscription.pause(MARCH);
+    if (status === 'ENDED') subscription.cancel();
+
+    // Act & Assert
+    expect(() => act(subscription)).toThrow(
+      expect.objectContaining({
+        code: 'operation_not_allowed_in_state',
+        operation,
+        status,
+      }),
+    );
   });
 
   it('pause_ended_throwsOperationNotAllowed', () => {
@@ -258,7 +382,7 @@ describe('Subscription', () => {
 
   it('restore_snapshot_rebuildsSameStateWithoutEvents', () => {
     // Arrange
-    const original = inFulfillment();
+    const original = inRealization();
     original.planPause();
 
     // Act

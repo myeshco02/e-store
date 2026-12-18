@@ -29,8 +29,8 @@ export type SubscriptionEvent = {
     | 'BoxCountChanged'
     | 'ChangePlanned'
     | 'PlannedChangeCancelled'
-    | 'FulfillmentStarted'
-    | 'FulfillmentFinished'
+    | 'RealizationStarted'
+    | 'RealizationFinished'
     | 'SubscriptionPaused'
     | 'SubscriptionResumed'
     | 'SubscriptionEnded';
@@ -51,7 +51,7 @@ export type SubscriptionSnapshot = {
   readonly pauseReason: PauseReason | null;
   readonly resumeDeadline: CycleData | null;
   readonly lastShippedCycle: CycleData | null;
-  readonly fulfillmentCycle: CycleData | null;
+  readonly realizationCycle: CycleData | null;
   readonly plannedChange:
     | { readonly kind: 'BOX_COUNT'; readonly boxCount: number }
     | { readonly kind: 'PAUSE' }
@@ -87,7 +87,7 @@ export class Subscription {
   #pauseReason: PauseReason | null = null;
   #resumeDeadline: SubscriptionCycle | null = null;
   #lastShippedCycle: SubscriptionCycle | null = null;
-  #fulfillmentCycle: SubscriptionCycle | null = null;
+  #realizationCycle: SubscriptionCycle | null = null;
   #plannedChange: PlannedChange | null = null;
   #events: SubscriptionEvent[] = [];
 
@@ -134,7 +134,7 @@ export class Subscription {
     subscription.#pauseReason = snapshot.pauseReason;
     subscription.#resumeDeadline = cycleOf(snapshot.resumeDeadline);
     subscription.#lastShippedCycle = cycleOf(snapshot.lastShippedCycle);
-    subscription.#fulfillmentCycle = cycleOf(snapshot.fulfillmentCycle);
+    subscription.#realizationCycle = cycleOf(snapshot.realizationCycle);
     const plan = snapshot.plannedChange;
     subscription.#plannedChange =
       plan?.kind === 'BOX_COUNT'
@@ -209,6 +209,7 @@ export class Subscription {
   /** Cofnij zaplanowaną zmianę. */
   cancelPlannedChange(): void {
     this.ensureStatus('cancelPlannedChange', 'IN_PROGRESS');
+    if (!this.#plannedChange) return;
     this.#plannedChange = null;
     this.record('PlannedChangeCancelled');
   }
@@ -216,27 +217,27 @@ export class Subscription {
   // Commands issued by policies.
 
   /** Rozpocznij realizację, after "Zamknięto zmiany w turze" (INV-03). */
-  startFulfillment(cycle: SubscriptionCycle): void {
-    this.ensureStatus('startFulfillment', 'ACTIVE');
+  startRealization(cycle: SubscriptionCycle): void {
+    this.ensureStatus('startRealization', 'ACTIVE');
     const shipped = this.#lastShippedCycle;
     if (shipped && !shipped.isBefore(cycle)) {
       throw new CycleAlreadyShippedException(cycle.toString());
     }
-    this.#fulfillmentCycle = cycle;
+    this.#realizationCycle = cycle;
     this.#status = 'IN_PROGRESS';
-    this.record('FulfillmentStarted');
+    this.record('RealizationStarted');
   }
 
   /** Zakończ realizację, after "Nadano przesyłkę": applies the plan. */
-  finishFulfillment(): void {
-    this.ensureStatus('finishFulfillment', 'IN_PROGRESS');
-    const shipped = this.#fulfillmentCycle!;
+  finishRealization(): void {
+    this.ensureStatus('finishRealization', 'IN_PROGRESS');
+    const shipped = this.requireRealizationCycle();
     const plan = this.#plannedChange;
     this.#lastShippedCycle = shipped;
-    this.#fulfillmentCycle = null;
+    this.#realizationCycle = null;
     this.#plannedChange = null;
     this.#status = 'ACTIVE';
-    this.record('FulfillmentFinished');
+    this.record('RealizationFinished');
 
     if (plan?.kind === 'BOX_COUNT') {
       this.#boxCount = plan.boxCount;
@@ -251,9 +252,9 @@ export class Subscription {
   /** Odnotuj brak płatności, after the third rejected payment. */
   recordPaymentFailure(): void {
     this.ensureStatus('recordPaymentFailure', 'IN_PROGRESS');
-    const unpaid = this.#fulfillmentCycle!;
+    const unpaid = this.requireRealizationCycle();
     const plannedCancellation = this.#plannedChange?.kind === 'CANCELLATION';
-    this.#fulfillmentCycle = null;
+    this.#realizationCycle = null;
     this.#plannedChange = null;
     if (plannedCancellation) this.end();
     else this.pauseFrom(unpaid, 'PAYMENT_FAILURE');
@@ -274,7 +275,10 @@ export class Subscription {
   /** Zakończ po terminie wznowienia; ignored before the deadline cycle. */
   endAfterResumeDeadline(cycle: SubscriptionCycle): void {
     this.ensureStatus('endAfterResumeDeadline', 'PAUSED');
-    if (cycle.isBefore(this.#resumeDeadline!)) return;
+    const deadline = this.#resumeDeadline;
+    if (!deadline)
+      throw new Error(`Paused subscription ${this.id} has no resume deadline`);
+    if (cycle.isBefore(deadline)) return;
     this.end();
   }
 
@@ -298,7 +302,7 @@ export class Subscription {
       pauseReason: this.#pauseReason,
       resumeDeadline: cycleData(this.#resumeDeadline),
       lastShippedCycle: cycleData(this.#lastShippedCycle),
-      fulfillmentCycle: cycleData(this.#fulfillmentCycle),
+      realizationCycle: cycleData(this.#realizationCycle),
       plannedChange:
         plan?.kind === 'BOX_COUNT'
           ? { kind: 'BOX_COUNT', boxCount: plan.boxCount.value }
@@ -316,6 +320,16 @@ export class Subscription {
     if (!allowed.includes(this.#status)) {
       throw new OperationNotAllowedInStateException(operation, this.#status);
     }
+  }
+
+  /** Guards against an inconsistent snapshot before any state changes. */
+  private requireRealizationCycle(): SubscriptionCycle {
+    const cycle = this.#realizationCycle;
+    if (!cycle)
+      throw new Error(
+        `Subscription ${this.id} in progress has no realization cycle`,
+      );
+    return cycle;
   }
 
   private plan(change: PlannedChange) {

@@ -31,13 +31,16 @@ class FakeSubscriptionRepository extends SubscriptionRepository {
 }
 
 class FixedClock extends Clock {
+  constructor(private readonly instant = '2027-03-10T10:00:00Z') {
+    super();
+  }
   now() {
-    return new Date('2027-03-10T10:00:00Z');
+    return new Date(this.instant);
   }
 }
 
 const command: StartSubscriptionCommand = {
-  customerId: 'cust-1',
+  customerId: '3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90',
   boxType: 'ESPRESSO',
   boxCount: 2,
   shippingRound: 2,
@@ -49,11 +52,11 @@ const command: StartSubscriptionCommand = {
   },
 };
 
-const setup = () => {
+const setup = (clock = new FixedClock()) => {
   const repository = new FakeSubscriptionRepository();
   const service = new SubscriptionService(
     repository,
-    new FixedClock(),
+    clock,
     BoxCountLimit.DEFAULT,
   );
   return { repository, service };
@@ -123,6 +126,18 @@ describe('SubscriptionService', () => {
     // Assert
     expect(view).toMatchObject({ status: 'PAUSED', resumeDeadline: '2027-06' });
     expect(repository.stored.get(id)?.status).toBe('PAUSED');
+  });
+
+  it('pause_firstHourOfAprilInWarsaw_countsAprilAsFirstSkippedCycle', async () => {
+    // Arrange: 31 March 22:30 UTC is already 1 April in Poland.
+    const { service } = setup(new FixedClock('2027-03-31T22:30:00Z'));
+    const { id } = await service.start(command);
+
+    // Act
+    const view = await service.pause(id);
+
+    // Assert
+    expect(view.resumeDeadline).toBe('2027-07');
   });
 
   it('get_unknownSubscription_throwsNotFound', async () => {

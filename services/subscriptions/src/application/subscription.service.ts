@@ -10,6 +10,12 @@ import { SubscriptionCycle } from '../domain/subscription-cycle.js';
 import { ResourceNotFoundError } from './errors.js';
 import type { Clock, SubscriptionRepository } from './ports.js';
 
+const WARSAW_MONTH = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Europe/Warsaw',
+  year: 'numeric',
+  month: 'numeric',
+});
+
 export type StartSubscriptionCommand = {
   readonly customerId: string;
   readonly boxType: BoxType;
@@ -78,9 +84,12 @@ export class SubscriptionService {
     return subscription;
   }
 
+  /** Cycles follow the shop's calendar month in Poland, not UTC. */
   private currentCycle(): SubscriptionCycle {
-    const now = this.clock.now();
-    return SubscriptionCycle.of(now.getUTCFullYear(), now.getUTCMonth() + 1);
+    const parts = WARSAW_MONTH.formatToParts(this.clock.now());
+    const part = (type: string) =>
+      Number(parts.find((p) => p.type === type)?.value);
+    return SubscriptionCycle.of(part('year'), part('month'));
   }
 }
 

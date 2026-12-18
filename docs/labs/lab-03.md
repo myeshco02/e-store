@@ -20,46 +20,49 @@ Usługa [`subscriptions`](../../services/subscriptions/) dla kontekstu rdzeniowe
 | --- | --- |
 | Usługi z bounded contexts | [`subscriptions`](../../services/subscriptions/) (Subskrypcje, główna), [`payments`](../../services/payments/) (Płatności), [`inventory`](../../services/inventory/) (Magazyn); konteksty z [mapy kontekstów](../architecture/context-map.md). Każda to osobna aplikacja Nest z własnym portem (3001–3003) i obrazem Dockera ([`compose.yaml`](../../compose.yaml)). |
 | Warstwy i kierunek zależności | foldery `domain` ← `application` ← `infrastructure` / `presentation` w `src/` ([ADR-003](../adr/ADR-003-monorepo-usluga-na-bounded-context.md)) |
-| Izolacja domeny i usług | domena: reguła `no-restricted-imports` w [`.oxlintrc.json`](../../.oxlintrc.json) (`pnpm lint` odrzuca NestJS, Prismę i inne biblioteki w `src/domain`); usługi: `rootDir` w `tsconfig.build.json`, więc import z innej usługi łamie `pnpm build` |
+| Izolacja domeny i usług | warstwy: reguła `no-restricted-imports` w [`.oxlintrc.json`](../../.oxlintrc.json) (`pnpm lint` odrzuca w `domain` frameworki i importy z `application`, `infrastructure`, `presentation`, a w `application` importy z `infrastructure` i `presentation`); usługi: `rootDir` w `tsconfig.build.json`, więc import z innej usługi łamie `pnpm build` |
 | Usługa główna i testy | Subskrypcje; testy w `*.spec.ts` obok kodu |
-| Usunięte pliki szablonowe | brak plików przykładowych; szkielety `payments` i `inventory` mają tylko moduł i konfigurację |
+| Usunięte pliki szablonowe | brak plików przykładowych |
 | `DomainException` i wyjątki | [`domain-exception.ts`](../../services/subscriptions/src/domain/exceptions/domain-exception.ts) (`code`) i [`subscription-exceptions.ts`](../../services/subscriptions/src/domain/exceptions/subscription-exceptions.ts): 4 wyjątki niezmienników (INV-01–04, np. `BoxCountLimitExceededException` z `requested` i `limit`) i 4 wyjątki walidacji obiektów wartości |
 | Obiekty domenowe | agregat [`Subscription`](../../services/subscriptions/src/domain/subscription.ts) (cała [maszyna stanów](../architecture/stateDiagram-subscription.md)), obiekty wartości [`BoxCount`](../../services/subscriptions/src/domain/box-count.ts), [`SubscriptionCycle`](../../services/subscriptions/src/domain/subscription-cycle.ts), [`ShippingAddress` i `ShippingRoundNumber`](../../services/subscriptions/src/domain/shipping.ts) |
 | Testy domeny: ścieżki pozytywne, niezmienniki, test parametryzowany | [`subscription.spec.ts`](../../services/subscriptions/src/domain/subscription.spec.ts) pokrywa scenariusze GWT-01–04 i niezmienniki INV-01–04; `it.each` (odpowiednik `[Theory]`) w testach obiektów wartości i zakazanych operacji w stanie W realizacji |
 | Enkapsulacja | stan w polach `#`, tylko gettery, zmiana stanu wyłącznie metodami domenowymi; odtworzenie z bazy przez `Subscription.restore` |
 | Kontrakty `Application` | port [`SubscriptionRepository`](../../services/subscriptions/src/application/ports.ts), model odczytu `SubscriptionView` („Moja subskrypcja”), [`SubscriptionService`](../../services/subscriptions/src/application/subscription.service.ts): komendy `start`, `changeBoxCount`, `pause` i odczyt `get` |
-| Testy klas aplikacji | [`subscription.service.spec.ts`](../../services/subscriptions/src/application/subscription.service.spec.ts): 6 testów na fałszywym repozytorium, które trzyma migawki (zmiana bez `save()` jest niewidoczna) |
+| Testy klas aplikacji | [`subscription.service.spec.ts`](../../services/subscriptions/src/application/subscription.service.spec.ts): 7 testów na fałszywym repozytorium, które trzyma migawki (zmiana bez `save()` jest niewidoczna) |
 | Repozytorium i kontroler | [`InMemorySubscriptionRepository`](../../services/subscriptions/src/infrastructure/in-memory-subscription.repository.ts), [`SubscriptionsController`](../../services/subscriptions/src/presentation/subscriptions.controller.ts), mapowanie błędów w [`error.filter.ts`](../../services/subscriptions/src/presentation/error.filter.ts) |
 
 ### Przebieg TDD w historii commitów
 
+W commitach Red testy nie przechodzą, bo implementacji jeszcze nie ma; commity po przeglądzie dopisują testy przejść i zakazów z diagramu stanów.
+
 | Krok | Red (testy przed kodem) | Green |
 | --- | --- | --- |
 | Obiekty wartości `BoxCount`, `SubscriptionCycle` | `5b1ce18` | `a975b03` |
-| Agregat `Subscription` (INV-01–04, GWT-01–04) | `4bfd01f` | `75b523e` |
+| Agregat `Subscription` z `ShippingAddress` i `ShippingRoundNumber` (INV-01–04, GWT-01–04) | `4bfd01f` | `75b523e` |
 | Serwis aplikacji | `203e9e6` | `388dcb6` |
 
 ### Kryteria odbioru (DoD)
 
 | Kryterium | Stan | Dowód |
 | --- | --- | --- |
-| 1. Min. 3 usługi z tablicy, nazwy ze słownika | spełnione | `subscriptions`, `payments`, `inventory`; nazwy z [słownika](../architecture/event-storming.md#słownik-języka-wszechobecnego) (`Subscription`, `BoxCount`, `SubscriptionCycle`, `ShippingRoundNumber`, `startFulfillment` dla „Rozpocznij realizację”) |
-| 2. Izolacja warstw i usług | spełnione (odpowiednikiem) | reguła oxlint dla `src/domain` i `rootDir` w buildzie zamiast referencji projektów `.csproj` |
+| 1. Min. 3 usługi z tablicy, nazwy ze słownika | spełnione | `subscriptions`, `payments`, `inventory`; nazwy z [słownika](../architecture/event-storming.md#słownik-języka-wszechobecnego) (`Subscription`, `BoxCount`, `SubscriptionCycle`, `ShippingRoundNumber`, `startRealization` dla „Rozpocznij realizację”) |
+| 2. Izolacja warstw i usług | spełnione (odpowiednikiem) | reguły oxlint dla `domain` i `application` oraz `rootDir` w buildzie zamiast referencji projektów `.csproj` |
 | 3. Enkapsulacja i `DomainException` z min. 3 wyjątkami, bez kodów HTTP w domenie | spełnione | 8 wyjątków; kody HTTP tylko w `presentation/error.filter.ts` |
-| 4. Min. 6 testów domeny, w tym sprawdzanie wyjątku i test parametryzowany | spełnione | 37 testów domeny, w tym `toThrow` z `code` i polami wyjątku oraz `it.each` |
-| 5. Min. 4 testy usługi aplikacji ze współpracą z repozytorium | spełnione | 6 testów na fałszywym repozytorium |
+| 4. Min. 6 testów domeny, w tym sprawdzanie wyjątku i test parametryzowany | spełnione | 52 testy domeny, w tym `toThrow` z `code` i polami wyjątku oraz `it.each` |
+| 5. Min. 4 testy usługi aplikacji ze współpracą z repozytorium | spełnione | 7 testów na fałszywym repozytorium |
 | 6. Testy bez błędów; API 200/201 i reguły biznesowe jako 4xx | spełnione | `pnpm test`: 0 błędów; żądania w sekcji [Weryfikacja](#4-weryfikacja) |
 
 ## 3. Odstępstwa od materiałów
 
 - **.NET → NestJS/TypeScript** ([ADR-001](../adr/ADR-001-nestjs-typescript-zamiast-dotnet.md)), tak jak w poprzednich labach:
   - projekty `Domain`, `Application` i `Presentation` to foldery jednej aplikacji Nest na kontekst ([ADR-003](../adr/ADR-003-monorepo-usluga-na-bounded-context.md));
-  - xUnit i Moq zastępują Vitest i fałszywe repozytorium;
-  - `[Theory]` zastępuje `it.each`, a `IReadOnlyCollection` i `private set` zastępują pola `#` z getterami;
+  - Vitest i fałszywe repozytorium zastępują xUnit i Moq;
+  - `it.each` zastępuje `[Theory]`, a pola `#` z getterami zastępują `private set` i `IReadOnlyCollection`;
   - zamiast Postmana są żądania `curl` w [Weryfikacji](#4-weryfikacja).
 - **Bez interfejsu usługi aplikacyjnej.** Polecenie każe zdefiniować interfejs usługi, który miałby jedną implementację. W Nest wymagałby osobnego tokenu i rejestracji, nie dając żadnej wymienności. Kontraktem jest klasa `SubscriptionService`, wstrzykiwana tak jak w `catalog`. Interfejsami (klasami abstrakcyjnymi) zostają porty z prawdziwymi alternatywami: repozytorium i zegar.
 - **Brak zasobu to nie wyjątek domenowy.** Materiał rzuca `CartNotFoundException : DomainException`. U nas brak subskrypcji zgłasza `ResourceNotFoundError` z warstwy aplikacji (404), a każdy `DomainException` to naruszenie reguły (422). Błędne dane wejściowe odrzuca walidacja DTO (400).
 - **Limity reguł po stronie serwera.** Limit liczby pakietów przychodzi z konfiguracji usługi (`BoxCountLimit.DEFAULT`), a nie z żądania, w przeciwieństwie do progu rabatu w przykładzie z materiałów.
+- **Szkielety bez pustych warstw.** `payments` i `inventory` mają na razie tylko moduł Nest i konfigurację (`payments` także walidację kart z ANC 2 w `application`); foldery `domain`, `application` i `presentation` powstają z pierwszym kodem, bo puste foldery nie trafiają do Gita.
 - **Poza zakresem:** usługa `catalog` z ANC Lab 1 nie należy do kontekstów z tablicy; jej nazwy (`Product` zamiast `Coffee`, pole `stock` należące do Magazynu) zostaną dopasowane do słownika osobno.
 
 ## 4. Weryfikacja
@@ -68,7 +71,7 @@ Usługa [`subscriptions`](../../services/subscriptions/) dla kontekstu rdzeniowe
 pnpm build && pnpm test && pnpm lint
 ```
 
-Wynik: `subscriptions` 43 testy (37 domeny, 6 aplikacji), `payments` 50, 0 błędów; lint bez uwag.
+Wynik: `subscriptions` 59 testów (52 domeny, 7 aplikacji), `payments` 50, 0 błędów; lint bez uwag.
 
 API (`pnpm --filter @e-store/subscriptions start` albo `docker compose up subscriptions`, port 3001, Swagger: `/api/docs`):
 
@@ -86,5 +89,5 @@ Przykładowe żądanie:
 
 ```bash
 curl -i -X POST http://localhost:3001/api/subscriptions -H 'content-type: application/json' \
-  -d '{"customerId":"cust-1","boxType":"ESPRESSO","boxCount":2,"shippingRound":2,"address":{"recipient":"Anna Nowak","street":"Kawowa 1","postalCode":"00-001","city":"Warszawa"}}'
+  -d '{"customerId":"3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90","boxType":"ESPRESSO","boxCount":2,"shippingRound":2,"address":{"recipient":"Anna Nowak","street":"Kawowa 1","postalCode":"00-001","city":"Warszawa"}}'
 ```

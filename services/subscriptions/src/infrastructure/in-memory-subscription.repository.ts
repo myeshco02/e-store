@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Clock, SubscriptionRepository } from '../application/ports.js';
+import { SubscriptionRepository } from '../application/ports.js';
 import { SubscriptionId } from '../domain/ids.js';
 import {
   Subscription,
@@ -21,11 +21,5 @@ export class InMemorySubscriptionRepository extends SubscriptionRepository {
 
   async save(subscription: Subscription): Promise<void> {
     this.items.set(subscription.id, subscription.toSnapshot());
-  }
-}
-
-export class SystemClock extends Clock {
-  now(): Date {
-    return new Date();
   }
 }

@@ -2,10 +2,8 @@ import { Module } from '@nestjs/common';
 import { Clock, SubscriptionRepository } from './application/ports.js';
 import { SubscriptionService } from './application/subscription.service.js';
 import { BoxCountLimit } from './domain/box-count.js';
-import {
-  InMemorySubscriptionRepository,
-  SystemClock,
-} from './infrastructure/in-memory-subscription.repository.js';
+import { InMemorySubscriptionRepository } from './infrastructure/in-memory-subscription.repository.js';
+import { SystemClock } from './infrastructure/system-clock.js';
 import { SubscriptionsController } from './presentation/subscriptions.controller.js';
 
 @Module({

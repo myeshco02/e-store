@@ -3,8 +3,8 @@ import {
   IsDefined,
   IsIn,
   IsInt,
-  IsNotEmpty,
   IsString,
+  IsUUID,
   Matches,
   Max,
   MaxLength,
@@ -16,13 +16,13 @@ import type { BoxType } from '../../domain/subscription.js';
 export class ShippingAddressRequest {
   /** @example "Anna Nowak" */
   @IsString()
-  @IsNotEmpty()
+  @Matches(/\S/, { message: '$property must not be blank' })
   @MaxLength(200)
   recipient: string;
 
   /** @example "Kawowa 1" */
   @IsString()
-  @IsNotEmpty()
+  @Matches(/\S/, { message: '$property must not be blank' })
   @MaxLength(200)
   street: string;
 
@@ -32,15 +32,14 @@ export class ShippingAddressRequest {
 
   /** @example "Warszawa" */
   @IsString()
-  @IsNotEmpty()
+  @Matches(/\S/, { message: '$property must not be blank' })
   @MaxLength(100)
   city: string;
 }
 
 export class StartSubscriptionRequest {
   /** @example "3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90" */
-  @IsString()
-  @IsNotEmpty()
+  @IsUUID()
   customerId: string;
 
   /** @example "ESPRESSO" */

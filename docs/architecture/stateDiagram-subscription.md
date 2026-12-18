@@ -51,5 +51,5 @@ stateDiagram-v2
 ```
 
 - **Komendy systemu** wydają polityki: „Rozpocznij realizację” i „Zakończ po terminie wznowienia” po zdarzeniu „Zamknięto zmiany w turze”, „Zakończ realizację” po „Nadano przesyłkę”, „Odnotuj brak płatności” po trzeciej odrzuconej płatności.
-- **Termin wznowienia:** wstrzymanie trwa najwyżej 3 cykle. Termin to zamknięcie zmian w turze subskrypcji w czwartym cyklu po ostatniej realizacji. Przykład: ostatnia przesyłka w marcu, więc pominięte są kwiecień, maj i czerwiec, a bez wznowienia subskrypcja kończy się przy zamknięciu zmian w lipcu.
+- **Termin wznowienia:** wstrzymanie trwa najwyżej 3 cykle. Termin to zamknięcie zmian w turze subskrypcji w trzecim cyklu po pierwszym pominiętym. Przykład: ostatnia przesyłka w marcu, więc pominięte są kwiecień, maj i czerwiec, a bez wznowienia subskrypcja kończy się przy zamknięciu zmian w lipcu.
 - **Brak płatności** dotyczy pakietów bieżącego cyklu: nie wyjeżdżają, a ten cykl liczy się jako pierwszy pominięty. Zaplanowana rezygnacja kończy wtedy subskrypcję, inny plan przepada.
