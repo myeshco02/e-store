@@ -11,7 +11,7 @@ Każdy raport pokazuje, jak wymagania zadania zostały spełnione w NestJS + Typ
 | 1 | Pierwsza usługa Web API | [lab-01.md](lab-01.md) | [`anc-lab-01`](https://github.com/myeshco02/e-store/tree/anc-lab-01) |
 | 2 | Testy jednostkowe i TDD | [lab-02.md](lab-02.md) | [`anc-lab-02`](https://github.com/myeshco02/e-store/tree/anc-lab-02) |
 | 3 | Od tablicy Event Storming do pierwszej usługi w TDD | [lab-03.md](lab-03.md) | [`anc-lab-03`](https://github.com/myeshco02/e-store/tree/anc-lab-03) |
-| 4 | Persystencja, repozytorium i dane startowe | [lab-04.md](lab-04.md) | w trakcie |
+| 4 | Persystencja, repozytorium i dane startowe | [lab-04.md](lab-04.md) | [`anc-lab-04`](https://github.com/myeshco02/e-store/tree/anc-lab-04) |
 
 ## Architektura Aplikacji
 
