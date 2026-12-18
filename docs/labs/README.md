@@ -22,7 +22,7 @@ Wynikiem laba AA są dokumenty w `docs/architecture/`, `docs/contracts/` i `docs
 | 1 | Event Storming: sprzedaż kawy | [event-storming.md](../architecture/event-storming.md) | [`aa-lab-01`](https://github.com/myeshco02/e-store/tree/aa-lab-01) |
 | 2 | Agregaty, niezmienniki i maszyna stanów Subskrypcji | [aggregates-and-invariants.md](../architecture/aggregates-and-invariants.md), [stateDiagram-subscription.md](../architecture/stateDiagram-subscription.md) | [`aa-lab-02`](https://github.com/myeshco02/e-store/tree/aa-lab-02) |
 | 3 | Poddomeny, mapa kontekstów i Anti-Corruption Layer | [context-map.md](../architecture/context-map.md), [ADR-005](../adr/ADR-005-mikroarchitektura-wedlug-typu-poddomeny.md) | [`aa-lab-03`](https://github.com/myeshco02/e-store/tree/aa-lab-03) |
-| 4 | Funkcje przystosowania, kontrakt OpenAPI i wersjonowanie | [fitness-functions.md](../architecture/fitness-functions.md), [openapi-payments.yaml](../contracts/openapi-payments.yaml), [ADR-006](../adr/ADR-006-wersjonowanie-api.md) | w trakcie |
+| 4 | Funkcje przystosowania, kontrakt OpenAPI i wersjonowanie | [fitness-functions.md](../architecture/fitness-functions.md), [openapi-payments.yaml](../contracts/openapi-payments.yaml), [ADR-006](../adr/ADR-006-wersjonowanie-api.md) | [`aa-lab-04`](https://github.com/myeshco02/e-store/tree/aa-lab-04) |
 
 Odstępstwa od materiałów:
 
