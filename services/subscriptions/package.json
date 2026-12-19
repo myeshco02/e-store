@@ -6,13 +6,13 @@
     "dist"
   ],
   "scripts": {
-    "build": "prisma generate && nest build",
-    "start": "prisma generate && nest start",
-    "start:dev": "prisma generate && nest start --watch",
+    "build": "prisma generate --no-hints && nest build",
+    "start": "prisma generate --no-hints && nest start",
+    "start:dev": "prisma generate --no-hints && nest start --watch",
     "start:prod": "node dist/main",
-    "test": "prisma generate && vitest run",
-    "test:watch": "prisma generate && vitest",
-    "test:integration": "prisma generate && vitest run --config vitest.integration.config.ts",
+    "test": "prisma generate --no-hints && vitest run",
+    "test:watch": "prisma generate --no-hints && vitest",
+    "test:integration": "prisma generate --no-hints && vitest run --config vitest.integration.config.ts",
     "db:migrate": "prisma migrate deploy"
   },
   "dependencies": {
